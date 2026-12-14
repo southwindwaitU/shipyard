@@ -445,6 +445,18 @@ Math.floor(Math.random() * 10)
 Math.floor(Math.random() * 10) + 1</code></pre>
 <p>套路：<code>Math.floor(Math.random() * 个数) + 最小值</code>。</p>
 </article>
+<article class="entry"><h3>判断整数<span class="aka">整数 isInteger Integer 是否为整数</span></h3>
+<pre><code>Number.isInteger(3)        // true
+Number.isInteger(3.0)      // true   3.0 就是 3
+Number.isInteger(3.5)      // false
+Number.isInteger(-2)       // true   负整数也算
+Number.isInteger("3")      // false  ← 不替你转换
+Number.isInteger(NaN)      // false
+Number.isInteger(Infinity) // false</code></pre>
+<p><code>Number.isInteger(x)</code>：是整数返回 <code>true</code>，否则 <code>false</code>。字符串一律 <code>false</code>。</p>
+<p>另一种写法：<code>n % 1 === 0</code>，余数为 0 就是整数。</p>
+<p class="pit">坑：<code>prompt</code> 拿到的是字符串，<code>"3"</code> 要先 <code>Number()</code> 再判断。</p>
+</article>
 </section>
 <section class="cat" id="cat-dom">
 <h2>页面</h2>
