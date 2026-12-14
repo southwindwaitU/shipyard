@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script>
+        //攻击函数
+        function hit(attacker, defender) {
+            damage = attacker.atk - defender.def
+
+            if (damage < 1) {
+                damage = 1
+            }
+
+            return damage
+        }
+
+        //建档
+        let enemy = {
+            name: "敌人",
+            hp: 5,
+            atk: 2,
+            def: 0
+        }
+
+        let hero = {
+            name: "勇者",
+            hp: 4,
+            atk: 2,
+            def: 1
+        }
+
+        //相互打击
+        let i = 1, damage
+        while (hero.hp > 0 && enemy.hp > 0) {
+
+
+            if (i % 2 === 0) {
+                damage = hit(enemy, hero)
+                hero.hp = hero.hp - damage
+                if (hero.hp < 0) {
+                    hero.hp = 0
+                }
+                alert('敌人打了勇者' + damage + '点血，勇者还剩' + hero.hp + '点血')
+            } else {
+                damage = hit(hero, enemy)
+                enemy.hp = enemy.hp - damage
+                if (enemy.hp < 0) {
+                    enemy.hp = 0
+                }
+                alert('勇者打了敌人' + damage + '点血，敌人还剩' + enemy.hp + '点血')
+            }
+
+            i++
+
+        }
+
+        if (hero.hp > 0) {
+            document.write('勇者赢了')
+        } else {
+            document.write('敌人赢了')
+        }
+
+    </script>
+</body>
+
+</html>
