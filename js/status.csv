@@ -5,6 +5,6 @@ programs/奶茶劝退器.html,pass,2026-12-09,"条件分支、边界处理",通�
 programs/猜数字.html,pass,2026-12-09,"循环、随机数、计数器",通过验收
 programs/奶茶周账单.html,pass,2026-12-11,"数组、reduce/filter/map",15 组测试 14 组通过
 programs/offer对比器.html,pass,2026-12-11,"函数、参数、return",通过验收
-programs/心算十题.html,unverified,,"函数、循环、随机数、输入校验",新加入，尚未验收
+programs/心算十题.html,pass,2026-12-14,"函数、循环、随机数、输入校验",通过验收（全对/全错/非法输入/取消）
 programs/角色卡.html,pass,2026-12-14,"对象、属性读写、对象作参数、Math.max",通过验收（5 组场景）
 summary,level,2026-12-14,"已掌握：变量、输入输出、条件、循环、数组、函数、对象、格式化、校验；未接触：闭包、类与 this、异步、模块、DOM","续接：闭包 → 类与 this → 异步 → 模块/DOM"
