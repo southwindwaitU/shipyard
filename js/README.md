@@ -16,15 +16,17 @@
 
 ### 文件
 
+根下放工具和状态，程序都在 `programs/`：
+
 | 文件 | 干什么 | 覆盖的 JS |
 | --- | --- | --- |
 | `dictionary.html` | 单文件语法字典，可搜索 | 工具，不是程序 |
-| `时薪计算器.html` | 月薪换算时薪、奶茶杯数 | 变量、算术、输入输出、`toFixed` |
-| `奶茶劝退器.html` | 按「这杯要工作多久」给建议 | 条件分支、边界处理 |
-| `猜数字.html` | 1–100 猜数字，计数给评价 | 循环、随机数、计数器 |
-| `奶茶周账单.html` | 一周奶茶花费统计 | 数组、`reduce` / `filter` / `map` |
-| `offer对比器.html` | 多份 offer 比时薪 | 函数、参数、`return` |
-| `心算十题.html` | 10 道随机加减法，算正确率 | 函数、循环、随机数、输入校验 |
+| `programs/时薪计算器.html` | 月薪换算时薪、奶茶杯数 | 变量、算术、输入输出、`toFixed` |
+| `programs/奶茶劝退器.html` | 按「这杯要工作多久」给建议 | 条件分支、边界处理 |
+| `programs/猜数字.html` | 1–100 猜数字，计数给评价 | 循环、随机数、计数器 |
+| `programs/奶茶周账单.html` | 一周奶茶花费统计 | 数组、`reduce` / `filter` / `map` |
+| `programs/offer对比器.html` | 多份 offer 比时薪 | 函数、参数、`return` |
+| `programs/心算十题.html` | 10 道随机加减法，算正确率 | 函数、循环、随机数、输入校验 |
 
 全部是单文件、无依赖、无构建；双击用浏览器打开即可。
 
@@ -69,15 +71,17 @@
 
 ### Files
 
+The root holds the tool and the status; programs live in `programs/`:
+
 | File | What it does | JS covered |
 | --- | --- | --- |
 | `dictionary.html` | Single-file searchable syntax reference | A tool, not a program |
-| `时薪计算器.html` | Monthly salary → hourly rate and milk-tea count | Variables, arithmetic, I/O, `toFixed` |
-| `奶茶劝退器.html` | Advises based on "how long this cup costs you" | Conditions, boundary handling |
-| `猜数字.html` | Guess 1–100, count attempts, grade the result | Loops, randomness, counters |
-| `奶茶周账单.html` | Weekly milk-tea spending summary | Arrays, `reduce` / `filter` / `map` |
-| `offer对比器.html` | Compares hourly rates across offers | Functions, parameters, `return` |
-| `心算十题.html` | Ten random arithmetic questions with a score | Functions, loops, randomness, input checks |
+| `programs/时薪计算器.html` | Monthly salary → hourly rate and milk-tea count | Variables, arithmetic, I/O, `toFixed` |
+| `programs/奶茶劝退器.html` | Advises based on "how long this cup costs you" | Conditions, boundary handling |
+| `programs/猜数字.html` | Guess 1–100, count attempts, grade the result | Loops, randomness, counters |
+| `programs/奶茶周账单.html` | Weekly milk-tea spending summary | Arrays, `reduce` / `filter` / `map` |
+| `programs/offer对比器.html` | Compares hourly rates across offers | Functions, parameters, `return` |
+| `programs/心算十题.html` | Ten random arithmetic questions with a score | Functions, loops, randomness, input checks |
 
 Everything is single-file, dependency-free, build-free: double-click to open in a browser.
 
