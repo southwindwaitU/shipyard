@@ -12,6 +12,8 @@
 
 状态：`ship` 引擎未设计；前置知识进行中。
 
+愿景：[VISION.md](VISION.md)
+
 [English](#english)
 
 ## English
@@ -23,6 +25,8 @@
 Assemble the knowledge first; the engine comes after.
 
 Status: `ship` not yet designed; prerequisites in progress.
+
+Vision: [VISION.md](VISION.md)
 
 [中文](#中文)
 
