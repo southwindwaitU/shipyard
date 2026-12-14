@@ -1,0 +1,8 @@
+﻿file,status,verified_at,note
+dictionary.html,tool,2026-12-11,单文件语法字典（工具，不是程序）
+时薪计算器.html,pass,2026-12-09,变量与算术；toFixed 格式化
+奶茶劝退器.html,pass,2026-12-09,条件分支与边界处理
+猜数字.html,pass,2026-12-09,循环、随机数、计数器
+奶茶周账单.html,pass,2026-12-11,数组与 reduce/filter/map；15 组测试 14 组通过
+offer对比器.html,pass,2026-12-11,函数、参数、返回值
+心算十题.html,unverified,,新加入，尚未验收
