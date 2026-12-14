@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=<device-width>, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        //要输入的月薪；已定的月工作日和每日工作时长
+        let YueXin
+        let YueGongZuoTianShu = 21.75,RiGongZuoShiChang = 8
+        //要输出的日薪，一杯奶茶等于多长时间，干一天等于换几杯奶茶
+        let RiXin,NaiChaRiJian,YiTianBeiShu,ShiXin
+        let NaiChaJiaGe = 20
+        //小数的数字
+        let ShiXin2,NaiChaRiJian1,YiTianBeiShu1
+        //输入月薪
+        YueXin = prompt('请输入月薪')
+        //计算日薪
+        RiXin = YueXin/YueGongZuoTianShu
+        //计算时薪和时薪的两位小数
+        ShiXin = RiXin/RiGongZuoShiChang
+        ShiXin2 = Number(ShiXin.toFixed(2))
+        //计算一杯奶茶等于多少分钟
+        NaiChaRiJian = NaiChaJiaGe * (480 / RiXin)
+        NaiChaRiJian1 = Number(NaiChaRiJian.toFixed(1))
+        //干一天活可以买多少杯奶茶
+        YiTianBeiShu = RiXin/NaiChaJiaGe
+        YiTianBeiShu1 = Number(YiTianBeiShu.toFixed(1))
+        
+
+
+
+
+        //输出
+        document.write('时薪是：'+ShiXin2+ '<p>'+ '干一天可以买的奶茶杯数是：'+YiTianBeiShu1+ '<p>'+'买一杯奶茶所消耗的上班时长是：'+NaiChaRiJian1)  
+
+       
+         </script>
+</body>
+</html>
