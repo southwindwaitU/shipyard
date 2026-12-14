@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        function moneyPerHour(moneyPerMonth){
+            let output,output2
+            output = moneyPerMonth/21.75/8
+            output2 = Number(output.toFixed(2))
+
+            return output2
+        }
+
+
+
+        let offer =[],pieces
+        let output=[],max,currentMax = 0,maxPiece=[]
+
+        pieces = prompt('一共有几份offer')
+        while(isNaN(pieces)||pieces <= 0||pieces % 1 !== 0||pieces > 10){
+              pieces = prompt('输入不合法，请输入 1~10 的整数：')
+            }
+
+
+
+        for(let i = 0 ; i < pieces ;i++){  
+            offer[i] = prompt('请输入你的第'+(i+1)+'份offer的月薪：')
+            while(isNaN(offer[i])||offer[i] <= 0){
+               offer[i] = prompt('输入不合法,请重新输入：')
+            }
+            output[i] = moneyPerHour(offer[i])
+        }
+
+        
+            //最贵的offer时薪多少钱
+        for(let i = 0 ; i < output.length ;i++){
+            if(currentMax <= output[i]){
+                currentMax = output[i]
+            }
+        }
+        max = currentMax
+        //最贵的一份是第几份
+        for(let i = 0 ; i < output.length ;i++){
+            if(max == output[i]){
+                maxPiece.push(i+1)
+            }
+        }
+        document.write('最贵的offer是第'+maxPiece+'份'+"<p>")
+        document.write('这几份offer的时薪分别是'+output.map(n => n.toFixed(2)).join('、'))
+
+    </script>
+</body>
+</html>

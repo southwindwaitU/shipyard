@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        //尽量不用const
+        //函数为了随机加法 
+        function randomAdd(){
+            let a,b,sum
+            let output = []
+            a = Math.floor(Math.random()*20)+1
+            b = Math.floor(Math.random()*20)+1
+            sum = a + b
+            output.push(a)
+            output.push(b)
+            output.push(sum)
+
+            return output
+        }
+        //函数为了随机减法
+        function randomSub(){
+            let a,b,sum,c
+            let output = []
+            a = Math.floor(Math.random()*20)+1
+            b = Math.floor(Math.random()*20)+1
+            if(a < b){
+                c = a
+                a = b
+                b = c
+            }
+            sum = a - b
+            output.push(a)
+            output.push(b)
+            output.push(sum)
+
+            return output
+
+        }
+
+
+
+        //判断正确与否的函数
+        function alu(a,b,sum,i,isAdd){
+            let input,value = 0
+            
+            if(isAdd){
+                input = prompt('请计算第'+(i+1)+'道题：'+a+'+'+b+'= ?')
+            }else{
+                input = prompt('请计算第'+(i+1)+'道题：'+a+'-'+b+'= ?')
+            }
+            if(input === null || input.trim() === ""){
+                return null
+            }else{
+            while(isNaN(Number(input))){
+                if(isAdd){
+                input = prompt('输入不合法,请重新计算第'+(i+1)+'道题：'+a+'+'+b+'= ?')    
+                }else{
+                input = prompt('输入不合法,请重新计算第'+(i+1)+'道题：'+a+'-'+b+'= ?')
+                }
+                
+            }
+            if(input === null|| input.trim() === ""){
+                return null
+            }else if(sum == Number(input)){  
+                value = 1
+                alert('对了，答案确实是'+sum+'，牛逼！')
+                return value
+            }else{
+                alert('错了，答案是'+sum+'，下一题加油吧。')
+                return value
+            }
+
+            }
+
+        }
+
+        //主函数
+        let numRight = 0,rightPercent,times = 10,value
+
+
+        for (let i = 0;i < times;i++){
+            let isAdd = Math.random() < 0.5
+            let a,b,sum,output = []
+            if(isAdd){
+            output = randomAdd()                
+            }else{
+            output = randomSub()
+            }
+
+            a = output[0]
+            b = output[1]
+            sum = output[2]
+            value = alu(a,b,sum,i,isAdd) 
+            if(value === null){
+                break
+            }
+            numRight = numRight +value
+        }
+        rightPercent = Math.round((numRight / times) * 100)
+        if(value === null){
+            document.write('已退出')
+        }else if(numRight > 8){
+            document.write('答对数：'+numRight+'<p>'+'正确率：'+rightPercent+'%'+'<p>')
+            document.write('神了，你这是什么脑子')
+        }else if(numRight >6 ){
+            document.write('答对数：'+numRight+'<p>'+'正确率：'+rightPercent+'%'+'<p>')
+            document.write('不错，再练练就稳了')            
+        }else{
+            document.write('答对数：'+numRight+'<p>'+'正确率：'+rightPercent+'%'+'<p>')
+            document.write('孩子还得多练')               
+        }
+
+
+    </script>
+</body>
+</html>

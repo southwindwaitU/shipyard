@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+    //时薪，奶茶价格，这杯奶茶等于工作多少时长
+    let moneyPerHour , priceForTea ,timeForTea
+    let timeForTea1, timeForTea10,timeForTeaFloor
+
+    moneyPerHour = prompt("请输入时薪：")
+    priceForTea = prompt("请输入爱喝的奶茶价格")
+
+
+
+
+    timeForTea = (priceForTea / moneyPerHour * 60)
+    timeForTea10 = 10*timeForTea
+    timeForTeaFloor = Math.floor(timeForTea10)
+    timeForTea1 = (timeForTeaFloor/10).toFixed(1)
+
+
+    
+
+
+    if(timeForTea < 10){
+        document.write('闭眼喝，因为只要'+timeForTea1+'分钟')
+    }else if(timeForTea < 30){
+        document.write('喝，但别天天，因为要'+timeForTea1+'分钟')
+    }else if(timeForTea < 60){
+        document.write('喝之前先想想，因为需要花'+timeForTea1+'分钟才能喝')
+    }else{
+        document.write('别喝了，去接杯水吧，因为一杯奶茶需要花掉你'+timeForTea1+'分钟')
+    }
+
+        
+    </script>
+</body>
+</html>

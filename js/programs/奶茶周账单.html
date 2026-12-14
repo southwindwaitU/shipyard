@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        function weekInCN(weekday) {
+            let output 
+
+            if (weekday == 1){
+                output ='周一'
+            }else if(weekday == 2){
+                output ='周二'
+            }else if(weekday == 3){
+                output ='周三'
+            }else if(weekday == 4){
+                output ='周四'
+            }else if(weekday == 5){
+                output ='周五'
+            }else if(weekday == 6){
+                output ='周六'
+            }else if(weekday == 7){
+                output ='周日'
+            }else {
+                output ='ERROR'
+            }
+            return output
+        }
+
+
+
+
+        //一周喝奶茶的价格
+        let teaArr = [0,18,0,25,0,20,32]
+        //变量
+        let moneyPerHour,moneyPerMin,moneyPaidTotal = 0,drinkDayCount
+        let avgDrinkDayPaid,avgDrinkDayPaid1
+        let currentMax = 0 ,maxPaidDay = [],maxPaidDayCN= [],maxPaidMoney
+        let timeForTea,timeForTea1
+        
+            moneyPerHour = prompt('请输入你的时薪：')
+        //输入时薪
+        while(isNaN(moneyPerHour)||moneyPerHour <= 0){
+
+                moneyPerHour = prompt('输入不合法,请重新输入你的时薪：')
+            }
+        
+
+        //分钟薪
+        moneyPerMin = moneyPerHour / 60
+        //这周一共花了多少钱
+        /*
+        for(let i = 0 ; i < teaArr.length ;i++){
+            moneyPaidTotal = teaArr[i]+ moneyPaidTotal
+        }
+        */
+       moneyPaidTotal = teaArr.reduce((sum,n) =>sum + n,0)
+       //喝奶茶的天数
+       drinkDayCount = (teaArr.filter(n => n !== 0 )).length
+       //喝奶茶的那些天平均每天花多少
+       avgDrinkDayPaid = moneyPaidTotal / drinkDayCount
+       avgDrinkDayPaid1 = avgDrinkDayPaid.toFixed(1)
+       //最贵的奶茶多少钱
+        for(let i = 0 ; i < teaArr.length ;i++){
+            if(currentMax <= teaArr[i]){
+                currentMax = teaArr[i]
+            }
+        }
+        maxPaidMoney = currentMax
+        //最贵的一天是周几
+        for(let i = 0 ; i < teaArr.length ;i++){
+            if(maxPaidMoney == teaArr[i]){
+                maxPaidDay.push(i+1)
+            }
+        }
+
+        maxPaidDayCN = maxPaidDay.map(n => weekInCN(n))
+        //这周花在奶茶上的钱等于你工资多少分钟
+
+        timeForTea = moneyPaidTotal/moneyPerMin
+        timeForTea1 = timeForTea.toFixed(1)
+
+
+        document.write('这周一共花了'+moneyPaidTotal+'块钱'+"<p>")
+  
+        document.write('喝了'+drinkDayCount+'天的奶茶'+"<p>")
+        document.write('喝奶茶的那些天，平均每天花'+avgDrinkDayPaid1+'元'+"<p>")
+        document.write('最贵的一天是'+maxPaidDayCN+',花了'+maxPaidMoney+'元'+"<p>")
+        document.write('这周花在奶茶上的钱，等于你工作'+timeForTea1+'分钟')
+        
+
+
+    </script>
+</body>
+</html>

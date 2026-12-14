@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>JS 字典</title>
+<style>
+:root{--bg:#faf7f0;--fg:#24272c;--muted:#6f7681;--line:#e6dfd2;--accent:#b45309;--card:#fff;--code:#20242e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(250,247,240,.95);border-bottom:1px solid var(--line);padding:14px 26px}
+h1{margin:0;font-size:20px;letter-spacing:.5px}
+.sub{color:var(--muted);font-size:12px;margin-top:2px}
+#q{width:100%;max-width:560px;margin-top:10px;padding:9px 12px;border:1px solid #d9d2c3;border-radius:8px;background:#fff;font-size:15px}
+#q:focus{outline:none;border-color:#e0b877;box-shadow:0 0 0 3px #f6e6c8}
+#count{font-size:12px;color:var(--muted);margin-left:10px}
+.wrap{display:grid;grid-template-columns:180px minmax(0,860px);gap:34px;max-width:1160px;margin:0 auto;padding:22px 26px}
+nav{position:sticky;top:132px;align-self:start;font-size:13px;line-height:2}
+nav .grp{font-size:11px;letter-spacing:2px;color:#9a9282;margin-bottom:4px}
+nav a{display:block;color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--accent)}
+main{min-width:0}
+h2{margin:38px 0 12px;font-size:13px;letter-spacing:2px;color:#9a9282;border-bottom:1px solid var(--line);padding-bottom:6px}
+.entry{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.entry h3{margin:0 0 4px;font-size:17px}
+.aka{font-size:11px;color:#a89f8c;font-weight:400;margin-left:8px;letter-spacing:.5px}
+.entry p{margin:8px 0}
+.entry ul{margin:8px 0;padding-left:22px}
+code{background:#f1ece0;padding:1px 5px;border-radius:4px;font:.88em/1.5 Consolas,"Cascadia Code",monospace}
+pre{background:var(--code);color:#e9e6df;padding:11px 14px;border-radius:8px;overflow:auto;margin:8px 0}
+pre code{background:none;padding:0;color:inherit;font-size:13px;line-height:1.6}
+.pit{border-left:3px solid #d97706;background:#fff8ea;padding:7px 11px;border-radius:0 6px 6px 0;font-size:14px;margin:10px 0 4px}
+.pit b{color:#9a4a06}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+.hidden{display:none}
+footer{color:#a89f8c;font-size:12px;text-align:center;padding:50px 0 30px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr;padding:14px}nav{display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>JS 字典</h1>
+<div class="sub">查形状、看例子、记住坑。这里没有作业答案。</div>
+<input id="q" type="search" placeholder="搜：循环 / slice / 输出 / 取整 / 大写 …" autocomplete="off"><span id="count"></span>
+</header>
+<div class="wrap">
+<nav>
+<div class="grp">目录</div>
+<a href="#cat-suv">生存</a>
+<a href="#cat-val">值</a>
+<a href="#cat-var">变量</a>
+<a href="#cat-flow">流程</a>
+<a href="#cat-fn">函数</a>
+<a href="#cat-arr">数组</a>
+<a href="#cat-obj">对象</a>
+<a href="#cat-str">字符串</a>
+<a href="#cat-num">数字</a>
+<a href="#cat-dom">页面</a>
+<a href="#cat-misc">杂项</a>
+</nav>
+<main id="entries">
+<section class="cat" id="cat-suv">
+<h2>生存</h2>
+<article class="entry"><h3>把 JS 跑起来<span class="aka">运行 环境 控制台 浏览器</span></h3>
+<p>先只用第一种：<b>浏览器控制台</b>。Edge 或 Chrome 里按 <code>F12</code>（或右键 → 检查），点 <code>Console</code>。</p>
+<ul>
+<li>输入一行，按 <code>Enter</code> 执行。</li>
+<li>想换行但不执行：<code>Shift + Enter</code>。</li>
+<li>按 <code>↑</code> 翻出上一条，改一改再跑。</li>
+</ul>
+<p>要写进文件时：新建 <code>hello.html</code>，正文里放 <code>&lt;script&gt; 你的代码 &lt;/script&gt;</code>，双击用浏览器打开。改了要刷新页面。</p>
+<p class="pit">坑：控制台一刷新就清空，别把作业只留在那里。</p>
+</article>
+<article class="entry"><h3>输出 console.log<span class="aka">打印 输出 显示 控制台</span></h3>
+<p><code>console.log(东西)</code> 把值打到控制台。一次给多个，用逗号隔开，排在同一行。</p>
+<pre><code>console.log("你好");
+console.log("1 + 1 =", 1 + 1);
+console.log(2 + 3, 4 * 5);</code></pre>
+<p class="pit">坑：<code>"你好"</code> 带引号才是文字；不带引号的 <code>你好</code> 会被当成变量名，直接 <code>ReferenceError</code>。数字不用引号。</p>
+</article>
+<article class="entry"><h3>报错怎么读<span class="aka">错误 调试 红色 报错</span></h3>
+<p>红字是路标，不是判决。先看三样：错误类型、错误消息、行号。</p>
+<ul>
+<li><code>SyntaxError</code>：括号或引号没配对。整段代码根本不会跑。</li>
+<li><code>ReferenceError: x is not defined</code>：用了没定义的名字，或者拼错了。</li>
+<li><code>TypeError</code>：把不是函数的东西当函数调用；或从 <code>undefined</code> 上取属性（<code>Cannot read properties of undefined</code>）。</li>
+</ul>
+<p><code>undefined</code> 单独出现不是报错，意思是「这里什么都没有」。</p>
+<p class="pit">坑：一次只报第一个错。修掉、再跑、再看下一个，别想一口气修完。</p>
+</article>
+<article class="entry"><h3>注释<span class="aka">注释 comment</span></h3>
+<pre><code>// 单行注释，到行尾都不执行
+/* 多行注释
+   可以写好几行 */</code></pre>
+<p>注释写「为什么」，不写「是什么」。</p>
+</article>
+</section>
+<section class="cat" id="cat-val">
+<h2>值</h2>
+<article class="entry"><h3>值与类型<span class="aka">类型 typeof 数据</span></h3>
+<p>最常碰的六种：</p>
+<ul>
+<li><code>number</code> 数字：<code>42</code>、<code>3.14</code></li>
+<li><code>string</code> 字符串：<code>"你好"</code></li>
+<li><code>boolean</code> 布尔：<code>true</code>、<code>false</code></li>
+<li><code>undefined</code>：还没有值</li>
+<li><code>null</code>：故意空着</li>
+<li><code>object</code>：对象、数组等（后面讲）</li>
+</ul>
+<pre><code>typeof 42         // "number"
+typeof "42"       // "string"
+typeof true       // "boolean"
+typeof undefined  // "undefined"
+typeof null       // "object"  历史遗留 bug</code></pre>
+<p class="pit">坑：<code>42</code> 和 <code>"42"</code> 是两个世界，一个能算，一个只能拼。</p>
+</article>
+<article class="entry"><h3>数字<span class="aka">number 数字 小数 精度 NaN</span></h3>
+<p>整数小数都是 number，没有单独的 int / float。</p>
+<pre><code>1 / 3        // 0.3333333333333333
+0.1 + 0.2    // 0.30000000000000004
+1 / 0        // Infinity
+0 / 0        // NaN</code></pre>
+<p><code>NaN</code> 是「算不出数」。它跟自己都不相等，判断要用 <code>Number.isNaN(x)</code>。注意它不会帮你转类型：<code>Number.isNaN("abc")</code> 是 <code>false</code>，因为 <code>"abc"</code> 是字符串、不是 NaN 这个值。字符串要先 <code>Number()</code> 再判断，或者用会先转类型的全局 <code>isNaN()</code>。</p>
+<p class="pit">坑：别拿 <code>===</code> 比小数。要判断差不多相等就 <code>Math.abs(a - b) &lt; 0.000001</code>。</p>
+</article>
+<article class="entry"><h3>字符串<span class="aka">string 字符串 引号 转义 长度</span></h3>
+<pre><code>"双引号"
+'单引号'
+"里面放引号：\"这样\""
+"第一行\n第二行"</code></pre>
+<p>有 <code>length</code>，能按下标取单个字符，从 0 开始：</p>
+<pre><code>"hello".length  // 5
+"hello"[0]      // "h"
+"hello"[99]     // undefined</code></pre>
+<p class="pit">坑：字符串造出来就不能改。<code>s[0] = "H"</code> 不报错，但也不生效。</p>
+</article>
+<article class="entry"><h3>布尔<span class="aka">boolean 布尔 真假</span></h3>
+<p>只有 <code>true</code> 和 <code>false</code>。比较和判断的结果都是它。</p>
+<pre><code>3 &gt; 2        // true
+"a" === "b"  // false</code></pre>
+</article>
+<article class="entry"><h3>真值与假值<span class="aka">truthy falsy 真假 判断</span></h3>
+<p>任何值丢进 <code>if</code> 里都会被当成真或假。假的只有六个：</p>
+<pre><code>false
+0
+""           空字符串
+null
+undefined
+NaN</code></pre>
+<p>其它全是真，包括 <code>"0"</code>、<code>"false"</code>、<code>[]</code>、<code>{}</code>。</p>
+<p class="pit">坑：<code>if ("0")</code> 会进去，因为非空字符串为真。</p>
+</article>
+<article class="entry"><h3>undefined 与 null<span class="aka">空值 undefined null</span></h3>
+<p>都是空，来历不同：</p>
+<ul>
+<li><code>undefined</code>：没给值。声明了没赋值、函数没 return、对象上不存在的属性。</li>
+<li><code>null</code>：你主动放的空，表示「这里我清空了」。</li>
+</ul>
+<pre><code>let a;
+a            // undefined
+a === null   // false</code></pre>
+<p class="pit">坑：从 <code>undefined</code> 上取属性会直接 TypeError。取之前先想：它可能是空的吗？</p>
+</article>
+</section>
+<section class="cat" id="cat-var">
+<h2>变量</h2>
+<article class="entry"><h3>变量<span class="aka">let const var 声明 命名</span></h3>
+<pre><code>let price = 19;    // 可以改
+price = 25;
+const rate = 0.8;  // 不能重新赋值
+var old = 1;       // 老写法，别用了</code></pre>
+<p>名字用字母、下划线或 <code>$</code> 开头，区分大小写。</p>
+<p class="pit">坑：<code>const</code> 只是不能换绑，对象里的内容照样能改。没声明就赋值 = 给自己埋雷。</p>
+</article>
+<article class="entry"><h3>赋值与自增<span class="aka">+= ++ -- 累加</span></h3>
+<pre><code>let n = 10;
+n += 5;   // 15
+n -= 3;   // 12
+n *= 2;   // 24
+n /= 4;   // 6
+n++;      // 7
+n--;      // 6</code></pre>
+</article>
+<article class="entry"><h3>算术运算符<span class="aka">加减乘除 取余 乘方 优先级</span></h3>
+<pre><code>7 + 2   // 9
+7 - 2   // 5
+7 * 2   // 14
+7 / 2   // 3.5
+7 % 2   // 1   取余数
+7 ** 2  // 49  乘方</code></pre>
+<p>优先级同数学：先 <code>**</code>，再 <code>* / %</code>，再 <code>+ -</code>。不确定就加括号。</p>
+<p class="pit">坑：<code>%</code> 是余数，不是百分比。取个位数就用 <code>n % 10</code>。</p>
+</article>
+<article class="entry"><h3>拼接与模板字符串<span class="aka">+ 字符串拼接 模板 ${}</span></h3>
+<pre><code>let name = "小明";
+"你好，" + name                    // 你好，小明
+`你好，${name}，明年 ${2026 - 2000} 岁`</code></pre>
+<p>反引号包起来的是模板字符串，<code>${}</code> 里能塞表达式，还能直接换行。</p>
+<p class="pit">坑：<code>+</code> 碰上字符串就变拼接：<code>"1" + 1</code> 是 <code>"11"</code>。</p>
+</article>
+<article class="entry"><h3>比较<span class="aka">== === 等于 大于 小于</span></h3>
+<pre><code>1 == "1"    // true   只比值，会偷偷转类型
+1 === "1"   // false  值和类型都得一样
+1 != "1"    // false
+1 !== "1"   // true
+3 &gt;= 3      // true</code></pre>
+<p>永远用 <code>===</code> 和 <code>!==</code>，除非你清楚知道自己在干什么。</p>
+<p class="pit">坑：<code>==</code> 的转换规则很绕（<code>null == undefined</code> 是 true，<code>"" == 0</code> 是 true）。别碰。</p>
+</article>
+<article class="entry"><h3>逻辑运算<span class="aka">&amp;&amp; || ! 与或非 短路</span></h3>
+<pre><code>true &amp;&amp; false   // false  两个都真才真
+true || false   // true   一个真就真
+!true           // false  取反</code></pre>
+<p>短路：<code>a &amp;&amp; b</code> 里 a 为假就不看 b；<code>a || b</code> 里 a 为真就不看 b。常拿它兜底：</p>
+<pre><code>let name = input || "匿名";</code></pre>
+<p class="pit">坑：<code>&amp;&amp;</code> 返回的是最后那个值，不是 true/false。<code>0 &amp;&amp; 5</code> 是 <code>0</code>。</p>
+</article>
+<article class="entry"><h3>三元表达式<span class="aka">? : 条件 简写 if</span></h3>
+<pre><code>let label = score &gt;= 60 ? "及格" : "不及格";</code></pre>
+<p>形状是 <code>条件 ? 真时这个 : 假时那个</code>。简单二选一时用，别套娃。</p>
+</article>
+</section>
+<section class="cat" id="cat-flow">
+<h2>流程</h2>
+<article class="entry"><h3>if / else if / else<span class="aka">条件 判断 分支 if</span></h3>
+<pre><code>if (score &gt;= 90) {
+  console.log("A");
+} else if (score &gt;= 60) {
+  console.log("B");
+} else {
+  console.log("C");
+}</code></pre>
+<p>括号里放条件，结果按真/假处理。花括号里是条件成立时执行的代码。</p>
+<p class="pit">坑：<code>if (x = 1)</code> 是赋值，永远为真。比较是 <code>===</code>。</p>
+</article>
+<article class="entry"><h3>switch<span class="aka">多分支 case break</span></h3>
+<pre><code>switch (n) {
+  case 1:
+    console.log("一");
+    break;
+  case 2:
+    console.log("二");
+    break;
+  default:
+    console.log("没见过");
+}</code></pre>
+<p>一个值对上多个固定选项时，比一串 <code>else if</code> 清爽。</p>
+<p class="pit">坑：忘写 <code>break</code> 会「穿透」到下一个 case，两个都执行。</p>
+</article>
+<article class="entry"><h3>for 循环<span class="aka">for 循环 遍历 计数</span></h3>
+<pre><code>for (let i = 0; i &lt; 5; i++) {
+  console.log(i);   // 0 1 2 3 4
+}</code></pre>
+<p>三段：起点；条件为真就继续；每轮结束做什么。数数、遍历数组都靠它。</p>
+<p class="pit">坑：<code>i &lt;= 5</code> 会多跑一轮。<code>i &lt; arr.length</code> 最安全。</p>
+</article>
+<article class="entry"><h3>while 循环<span class="aka">while 循环 死循环</span></h3>
+<pre><code>let n = 3;
+while (n &gt; 0) {
+  console.log(n);
+  n--;
+}</code></pre>
+<p>条件为真就一直转。不知道要转几次时用它。</p>
+<p class="pit">坑：忘了改条件变量就是死循环，页面卡住。真卡住了，关标签页。</p>
+</article>
+<article class="entry"><h3>break 与 continue<span class="aka">中断 跳过 循环控制</span></h3>
+<pre><code>for (let i = 0; i &lt; 10; i++) {
+  if (i === 3) continue;  // 跳过这一轮
+  if (i === 6) break;     // 整个循环结束
+  console.log(i);
+}</code></pre>
+</article>
+</section>
+<section class="cat" id="cat-fn">
+<h2>函数</h2>
+<article class="entry"><h3>函数<span class="aka">function 函数 定义 调用</span></h3>
+<pre><code>function add(a, b) {
+  return a + b;
+}
+add(2, 3);   // 5</code></pre>
+<p>函数 = 把一段逻辑打包，起个名字，需要时调用。参数是入口，<code>return</code> 是出口。</p>
+<p class="pit">坑：没写 <code>return</code> 的函数返回 <code>undefined</code>。<code>return</code> 一执行，函数立刻结束。</p>
+</article>
+<article class="entry"><h3>参数与返回值<span class="aka">参数 默认值 return 返回</span></h3>
+<pre><code>function greet(name, greeting = "你好") {
+  return greeting + "，" + name;
+}
+greet("小明");        // 你好，小明
+greet("小明", "早");  // 早，小明</code></pre>
+<p>参数可以给默认值。实参给多了，多的丢掉；给少了，缺的是 <code>undefined</code>。</p>
+</article>
+<article class="entry"><h3>箭头函数<span class="aka">=&gt; 箭头函数 简写</span></h3>
+<pre><code>const add = (a, b) =&gt; a + b;
+const double = n =&gt; n * 2;
+const log = () =&gt; console.log("hi");</code></pre>
+<p><code>=&gt;</code> 左边参数，右边返回值。只有一行时可以省掉 <code>return</code> 和花括号。</p>
+</article>
+<article class="entry"><h3>回调函数<span class="aka">callback 回调 函数作参数</span></h3>
+<pre><code>function run(fn) {
+  fn("跑完了");
+}
+run(msg =&gt; console.log(msg));</code></pre>
+<p>把函数当参数传进去，由别人挑时候调用。数组方法、事件监听都是这个套路。</p>
+</article>
+</section>
+<section class="cat" id="cat-arr">
+<h2>数组</h2>
+<article class="entry"><h3>数组<span class="aka">array 数组 下标 length</span></h3>
+<pre><code>let arr = [3, 1, 4, 1, 5];
+arr.length  // 5
+arr[0]      // 3
+arr[arr.length - 1]  // 5
+arr[99]     // undefined</code></pre>
+<p>存一串值，下标从 0 开始，可以混装任何类型。</p>
+</article>
+<article class="entry"><h3>数组增删<span class="aka">push pop shift unshift</span></h3>
+<pre><code>let a = [1, 2, 3];
+a.push(4);     // 末尾加
+a.pop();       // 末尾删
+a.unshift(0);  // 开头加
+a.shift();     // 开头删</code></pre>
+<p class="pit">坑：这四个都直接改原数组。</p>
+</article>
+<article class="entry"><h3>slice 与 splice<span class="aka">截取 切片 删除 插入</span></h3>
+<pre><code>let a = [1, 2, 3, 4, 5];
+a.slice(1, 3);   // [2, 3]  不含结尾，原数组不变
+a.splice(1, 2);  // [2, 3]  从 1 开始删 2 个，原数组被改</code></pre>
+<p>名字像，行为差很远：<code>slice</code> 复制，<code>splice</code> 动刀。负数下标从末尾数。</p>
+</article>
+<article class="entry"><h3>查找：indexOf 与 includes<span class="aka">查找 存在 下标</span></h3>
+<pre><code>["a", "b"].indexOf("b")    // 1
+["a", "b"].indexOf("z")    // -1 找不到
+["a", "b"].includes("b")   // true</code></pre>
+</article>
+<article class="entry"><h3>join 与 split<span class="aka">数组 字符串 互转 分隔符</span></h3>
+<pre><code>[1, 2, 3].join("-")   // "1-2-3"
+"1-2-3".split("-")    // ["1", "2", "3"]
+"abc".split("")       // ["a", "b", "c"]</code></pre>
+<p>数组 ↔ 字符串的桥。</p>
+</article>
+<article class="entry"><h3>map 与 forEach<span class="aka">遍历 加工 新数组</span></h3>
+<pre><code>[1, 2, 3].map(n =&gt; n * 2);              // [2, 4, 6]
+[1, 2, 3].forEach(n =&gt; console.log(n));  // 只遍历，返回 undefined</code></pre>
+<p>要「加工出一份新数组」用 <code>map</code>；只想「逐个做点什么」用 <code>forEach</code>。</p>
+</article>
+<article class="entry"><h3>filter<span class="aka">筛选 过滤 条件</span></h3>
+<pre><code>[1, 2, 3, 4].filter(n =&gt; n % 2 === 0);  // [2, 4]</code></pre>
+<p>回调返回真就留下，假就丢掉。返回新数组。</p>
+</article>
+<article class="entry"><h3>reduce<span class="aka">累计 汇总 归约</span></h3>
+<pre><code>[1, 2, 3].reduce((sum, n) =&gt; sum + n, 0);  // 6</code></pre>
+<p>把一串值压成一个值。第二个参数是起点；每轮 <code>sum</code> 是上次结果，<code>n</code> 是当前元素。</p>
+<p class="pit">坑：不给初始值时，第一轮直接拿第一个元素当 <code>sum</code>，空数组会报错。习惯给 <code>0</code>。</p>
+</article>
+<article class="entry"><h3>sort<span class="aka">排序 比较函数</span></h3>
+<pre><code>[10, 9, 1].sort();                 // [1, 10, 9] 按字符串排！
+[10, 9, 1].sort((a, b) =&gt; a - b);  // [1, 9, 10] 升序
+[10, 9, 1].sort((a, b) =&gt; b - a);  // [10, 9, 1] 降序</code></pre>
+<p class="pit">坑：默认会把元素转成字符串比，所以 10 排 9 前面。数字排序一定要给比较函数。它改原数组。</p>
+</article>
+</section>
+<section class="cat" id="cat-obj">
+<h2>对象</h2>
+<article class="entry"><h3>对象<span class="aka">object 键值 属性 点 方括号</span></h3>
+<pre><code>let user = {
+  name: "小明",
+  age: 18,
+  "full name": "李小明"
+};
+user.name          // "小明"
+user["age"]        // 18
+user["full name"]  // 键带空格时用方括号</code></pre>
+<p>对象是「键 → 值」的集合。点号取值，方括号也能取。</p>
+<pre><code>user.city = "上海";  // 加属性
+delete user.age;     // 删属性</code></pre>
+</article>
+<article class="entry"><h3>解构<span class="aka">解构 取值 拆包</span></h3>
+<pre><code>let { name, age } = user;
+let [first, second] = [10, 20];</code></pre>
+<p>按名字或位置把值掏出来，少写一堆重复的前缀。</p>
+</article>
+<article class="entry"><h3>展开运算符<span class="aka">... 展开 复制 合并</span></h3>
+<pre><code>let a = [1, 2];
+let b = [...a, 3];             // [1, 2, 3]
+let c = { ...user, age: 20 };  // 复制并覆盖 age</code></pre>
+<p>把数组/对象摊开再装进新的里面，常用来复制。改新的不会动旧的。</p>
+</article>
+<article class="entry"><h3>for...of 与 for...in<span class="aka">遍历 数组 对象</span></h3>
+<pre><code>for (let n of [10, 20]) console.log(n);        // 10 20
+for (let k in { a: 1, b: 2 }) console.log(k);  // "a" "b"</code></pre>
+<p><code>of</code> 拿值，遍历数组用它；<code>in</code> 拿键，遍历对象用它。</p>
+<p class="pit">坑：<code>for...in</code> 遍历数组拿到的是字符串下标，别用。</p>
+</article>
+</section>
+<section class="cat" id="cat-str">
+<h2>字符串</h2>
+<article class="entry"><h3>字符串切片<span class="aka">slice substring 截取 取字符</span></h3>
+<pre><code>"hello".slice(1, 3)     // "el"
+"hello".slice(-2)        // "lo"
+"hello".substring(1, 3)  // "el"（不支持负数）</code></pre>
+<p>含头不含尾，和数组 <code>slice</code> 一个脾气。</p>
+</article>
+<article class="entry"><h3>大小写与 trim<span class="aka">toUpperCase trim 空格 大小写</span></h3>
+<pre><code>"Hi".toUpperCase()  // "HI"
+"Hi".toLowerCase()  // "hi"
+"  hi  ".trim()     // "hi"</code></pre>
+<p class="pit">坑：用户输入前后常带空格，比较前先 <code>trim()</code>。</p>
+</article>
+<article class="entry"><h3>replace 替换<span class="aka">替换 replace 查找替换</span></h3>
+<pre><code>"a-b-c".replace("-", "+")     // "a+b-c"  只换第一个
+"a-b-c".replaceAll("-", "+")   // "a+b+c"  全换</code></pre>
+</article>
+<article class="entry"><h3>padStart 补位<span class="aka">补齐 前导零 格式化</span></h3>
+<pre><code>"7".padStart(2, "0")  // "07"
+"7".padStart(4, "0")  // "0007"
+"7".padEnd(3, "*")    // "7**"</code></pre>
+<p>补到指定长度，做金额、时间、编号时常用。</p>
+</article>
+<article class="entry"><h3>数字与字符串互转<span class="aka">Number parseInt toFixed 取整 保留小数</span></h3>
+<pre><code>Number("42")         // 42
+Number("42px")       // NaN
+parseInt("42px")     // 42   从头读整数
+parseFloat("3.14元") // 3.14
+String(42)           // "42"
+(3.14159).toFixed(2) // "3.14"  返回字符串</code></pre>
+<p class="pit">坑：<code>toFixed</code> 返回字符串。接着算，先用 <code>Number()</code> 转回来；如果目的只是「显示固定位数」，就别转回去，否则 <code>50.00</code> 会变成 <code>50</code>。</p>
+</article>
+</section>
+<section class="cat" id="cat-num">
+<h2>数字</h2>
+<article class="entry"><h3>Math<span class="aka">四舍五入 取整 绝对值 最大 最小</span></h3>
+<pre><code>Math.round(3.6)  // 4
+Math.floor(3.9)  // 3  向下取整
+Math.ceil(3.1)   // 4  向上取整
+Math.abs(-5)     // 5
+Math.max(1, 9, 3)  // 9
+Math.min(1, 9, 3)  // 1
+Math.random()      // [0, 1) 的小数</code></pre>
+</article>
+<article class="entry"><h3>随机整数<span class="aka">random 随机数 抽签</span></h3>
+<pre><code>// 0 到 9
+Math.floor(Math.random() * 10)
+// 1 到 10
+Math.floor(Math.random() * 10) + 1</code></pre>
+<p>套路：<code>Math.floor(Math.random() * 个数) + 最小值</code>。</p>
+</article>
+</section>
+<section class="cat" id="cat-dom">
+<h2>页面</h2>
+<article class="entry"><h3>在页面上换行<span class="aka">换行 br 空白 document.write 显示</span></h3>
+<p>HTML 会把连续的空白（空格、Tab、换行符）压成一个空格。所以 <code>document.write("第一行\n第二行")</code> 在页面上还是同一行。</p>
+<ul>
+<li><code>&lt;br&gt;</code>：强制换行，不产生新段落。</li>
+<li><code>&lt;p&gt;</code> 或 <code>&lt;div&gt;</code>：块级元素，各占一行。</li>
+</ul>
+<pre><code>document.write("第一行&lt;br&gt;第二行");
+document.write("合计：" + total + "&lt;br&gt;");</code></pre>
+<p class="pit">坑：标签必须作为「要被写出去的内容」出现。判断标准只有一条：它在引号里，还是引号外。引号外，JS 会把 <code>&lt;p&gt;</code> 当成「小于 p 大于」的比较运算，运行时通常报 <code>ReferenceError: p is not defined</code>，代码不再执行。</p>
+<p class="pit">坑：<code>\n</code> 只在 <code>&lt;pre&gt;</code> 和 <code>&lt;textarea&gt;</code> 里当换行，普通页面里它只算一个空白。</p>
+</article>
+<article class="entry"><h3>找到元素<span class="aka">querySelector DOM 选择器</span></h3>
+<pre><code>let btn = document.querySelector("#go");       // id
+let first = document.querySelector(".item");   // class 第一个
+let all = document.querySelectorAll(".item");  // 全部</code></pre>
+<p>CSS 选择器怎么写，它就怎么找。</p>
+<p class="pit">坑：脚本要放在元素后面，或者等页面加载完，否则拿到的是 null。</p>
+</article>
+<article class="entry"><h3>改文字<span class="aka">textContent innerHTML 内容</span></h3>
+<pre><code>el.textContent = "新文字";        // 当纯文本
+el.innerHTML = "&lt;b&gt;粗&lt;/b&gt;";  // 当 HTML 解析</code></pre>
+<p class="pit">坑：<code>innerHTML</code> 塞用户输入有注入风险，纯文字一律 <code>textContent</code>。</p>
+</article>
+<article class="entry"><h3>样式与 class<span class="aka">style classList 颜色 隐藏</span></h3>
+<pre><code>el.style.color = "red";
+el.classList.add("active");
+el.classList.remove("active");
+el.classList.toggle("active");
+el.classList.contains("active");  // true / false</code></pre>
+</article>
+<article class="entry"><h3>读输入<span class="aka">value input 输入框</span></h3>
+<pre><code>let v = input.value;  // 永远是字符串
+Number(input.value);  // 要算数先转</code></pre>
+</article>
+<article class="entry"><h3>事件<span class="aka">addEventListener click 点击 监听</span></h3>
+<pre><code>button.addEventListener("click", () =&gt; {
+  console.log("被点了");
+});</code></pre>
+<p>事件是「发生了什么」，回调是「发生的时候做什么」。</p>
+</article>
+<article class="entry"><h3>创建元素<span class="aka">createElement append 添加</span></h3>
+<pre><code>let li = document.createElement("li");
+li.textContent = "新的一行";
+list.append(li);</code></pre>
+</article>
+<article class="entry"><h3>定时器<span class="aka">setTimeout setInterval 延时 间隔</span></h3>
+<pre><code>let id = setTimeout(() =&gt; console.log("1 秒后"), 1000);
+setInterval(() =&gt; console.log("每秒一次"), 1000);
+clearInterval(id);  // 停掉</code></pre>
+<p>单位是毫秒。返回的 id 用来取消。</p>
+</article>
+</section>
+<section class="cat" id="cat-misc">
+<h2>杂项</h2>
+<article class="entry"><h3>JSON<span class="aka">JSON 序列化 解析 存数据</span></h3>
+<pre><code>let s = JSON.stringify({ a: 1 });  // 变成字符串
+let o = JSON.parse(s);             // 变回对象</code></pre>
+<p>对象 ↔ 字符串，存数据、传数据时用。</p>
+</article>
+<article class="entry"><h3>Date 日期<span class="aka">日期 时间 年月日</span></h3>
+<pre><code>let d = new Date();
+d.getFullYear();  // 2026
+d.getMonth();     // 0-11，1 月是 0
+d.getDate();      // 几号
+d.getDay();       // 0-6，周日是 0</code></pre>
+</article>
+</section>
+<div id="empty" class="empty hidden">没找到。换个词，或者把想问的整句话打进来试试。</div>
+</main>
+</div>
+<footer>活页字典 · 缺什么条目，直接跟我说，我补。</footer>
+<script>
+const q = document.getElementById("q");
+const entries = Array.from(document.querySelectorAll(".entry"));
+const cats = Array.from(document.querySelectorAll(".cat"));
+const count = document.getElementById("count");
+const empty = document.getElementById("empty");
+function run() {
+  const terms = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = 0;
+  entries.forEach(function (el) {
+    const text = el.textContent.toLowerCase();
+    const ok = terms.every(function (w) { return text.indexOf(w) !== -1; });
+    el.classList.toggle("hidden", !ok);
+    if (ok) shown++;
+  });
+  cats.forEach(function (c) {
+    const any = c.querySelectorAll(".entry:not(.hidden)").length > 0;
+    c.classList.toggle("hidden", !any);
+  });
+  empty.classList.toggle("hidden", shown !== 0 || terms.length === 0);
+  count.textContent = terms.length ? "命中 " + shown + " 条" : "";
+}
+q.addEventListener("input", run);
+document.addEventListener("keydown", function (e) {
+  if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+  if (e.key === "Escape") { q.value = ""; run(); q.blur(); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        //被猜测的数字，普通输入的数字
+        let  guessNumber, checkNumber  
+        //计数，正式录入的输入
+        let count = 1
+        let input = 0
+        //取随机数
+        guessNumber = Math.floor(Math.random() * 100 ) + 1
+
+ //被检查的数字进入
+        checkNumber = prompt('请输入1~100的整数：')
+             
+//数字如果合法，即input有确定值
+        while (input !== guessNumber){
+        if(checkNumber >= 1 && checkNumber <= 100 ){
+
+        //开始比较
+        while(input == 0){
+            if(checkNumber < guessNumber ){
+                count = count + 1
+                input = 0
+                checkNumber = prompt('猜小了,往大猜')
+                while (checkNumber < 1 || checkNumber > 100) {
+                    checkNumber = prompt('输入不合法,请输入1~100的整数：')
+                }
+            }else if(checkNumber > guessNumber ) {
+                count = count + 1
+                input = 0
+                checkNumber = prompt('猜大了,往小猜')
+                while (checkNumber < 1 || checkNumber > 100) {
+                    checkNumber = prompt('输入不合法,请输入1~100的整数：')
+                }
+            }else if (checkNumber == guessNumber) {
+                input  =  Math.round(checkNumber)
+            }else (
+                checkNumber = prompt('输入不合法,请输入1~100的整数：')
+            )
+        }
+        }else{
+            checkNumber = prompt('输入不合法,请输入1~100的整数：')
+        }
+    }
+
+
+
+
+//输出成功
+    if(count <= 5){
+        document.write('神了，你只用了'+count+'次就猜中了，数字正是'+guessNumber)
+    }else if(count <= 8){
+        document.write('不错，你用了'+count+'次就猜中了，数字正是'+guessNumber)
+    }else{
+        document.write('孩子还得多练，你整整用了'+count+'次才猜中了，数字确实是'+guessNumber)
+    }
+
+
+
+        
+    </script>
+</body>
+</html>
