@@ -303,6 +303,33 @@ const log = () =&gt; console.log("hi");</code></pre>
 run(msg =&gt; console.log(msg));</code></pre>
 <p>把函数当参数传进去，由别人挑时候调用。数组方法、事件监听都是这个套路。</p>
 </article>
+<article class="entry"><h3>作用域<span class="aka">scope 作用域 变量可见 局部 全局</span></h3>
+<pre><code>let x = "外面";
+function f() {
+  let y = "里面";
+  console.log(x);  // "外面"  能看见外层
+}
+f();
+console.log(y);    // ReferenceError: y is not defined</code></pre>
+<p>花括号里声明的变量只活在花括号里。内层能看见外层的变量，外层看不见内层的。</p>
+<p class="pit">坑：函数里没写 <code>let</code> 就赋值，会悄悄变成全局变量。</p>
+</article>
+<article class="entry"><h3>闭包<span class="aka">closure 闭包 记住外层 私有变量</span></h3>
+<pre><code>function counter() {
+  let n = 0;
+  return function () {
+    n++;
+    return n;
+  };
+}
+const c = counter();
+c();  // 1
+c();  // 2
+const d = counter();
+d();  // 1   另一个计数器，互不影响</code></pre>
+<p>内层函数被返回后，仍然记得外层的变量，那些变量也不会被清掉。每调一次外层函数，就新建一套自己的变量。</p>
+<p class="pit">坑：闭包记住的是变量本身，不是复制它的值——外层改了，里面看到的也跟着变。</p>
+</article>
 </section>
 <section class="cat" id="cat-arr">
 <h2>数组</h2>
