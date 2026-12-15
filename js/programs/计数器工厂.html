@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script>
+
+        //生成函数
+        function makeCounter() {
+
+            let i = 0
+
+            return function Counter() {
+                let output
+
+                i++
+                output = i
+                return output
+            }
+        }
+
+
+        let a = makeCounter()
+        let b = makeCounter()
+        let c = makeCounter()
+        let d = makeCounter()
+        let a1 = [], b1, c1
+        for (let i = 0; i < 4; i++) {
+            a1.push(a())
+        }
+
+        for (let i = 0; i < 2; i++) {
+            b()
+        }
+        c()
+        b1 = b()
+        c1 = c()
+        document.write(a1 + '<p>' + b1 + '<p>' + c1)
+
+
+    </script>
+</body>
+
+</html>
