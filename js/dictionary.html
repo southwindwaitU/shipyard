@@ -315,18 +315,15 @@ console.log(y);    // ReferenceError: y is not defined</code></pre>
 <p class="pit">坑：函数里没写 <code>let</code> 就赋值，会悄悄变成全局变量。</p>
 </article>
 <article class="entry"><h3>闭包<span class="aka">closure 闭包 记住外层 私有变量</span></h3>
-<pre><code>function counter() {
-  let n = 0;
-  return function () {
-    n++;
-    return n;
+<pre><code>function makeGreeter(greeting) {
+  return function (name) {
+    return greeting + "，" + name;
   };
 }
-const c = counter();
-c();  // 1
-c();  // 2
-const d = counter();
-d();  // 1   另一个计数器，互不影响</code></pre>
+const hi = makeGreeter("你好");
+hi("小明");  // "你好，小明"
+const bye = makeGreeter("再见");
+bye("小明");  // "再见，小明"</code></pre>
 <p>内层函数被返回后，仍然记得外层的变量，那些变量也不会被清掉。每调一次外层函数，就新建一套自己的变量。</p>
 <p class="pit">坑：闭包记住的是变量本身，不是复制它的值——外层改了，里面看到的也跟着变。</p>
 </article>
