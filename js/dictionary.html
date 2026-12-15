@@ -524,6 +524,23 @@ Number(input.value);  // 要算数先转</code></pre>
 });</code></pre>
 <p>事件是「发生了什么」，回调是「发生的时候做什么」。</p>
 </article>
+<article class="entry"><h3>按钮点击：完整例子<span class="aka">button 按钮 click 点击 完整 例子 计数器</span></h3>
+<pre><code>&lt;button id="go"&gt;点我&lt;/button&gt;
+&lt;p id="out"&gt;还没点&lt;/p&gt;
+
+&lt;script&gt;
+  const btn = document.querySelector("#go");
+  const out = document.querySelector("#out");
+  let count = 0;
+
+  btn.addEventListener("click", () =&gt; {
+    count++;
+    out.textContent = "点了 " + count + " 次";
+  });
+&lt;/script&gt;</code></pre>
+<p>按钮先在 HTML 里写好，脚本放在它<b>后面</b>，就能找到它并挂上点击监听。</p>
+<p class="pit">坑：脚本放在按钮前面，<code>querySelector</code> 会拿到 <code>null</code>，报「Cannot read properties of null」。</p>
+</article>
 <article class="entry"><h3>创建元素<span class="aka">createElement append 添加</span></h3>
 <pre><code>let li = document.createElement("li");
 li.textContent = "新的一行";
