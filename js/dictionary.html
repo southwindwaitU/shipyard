@@ -54,6 +54,7 @@ footer{color:#a89f8c;font-size:12px;text-align:center;padding:50px 0 30px}
 <a href="#cat-fn">函数</a>
 <a href="#cat-arr">数组</a>
 <a href="#cat-obj">对象</a>
+<a href="#cat-class">类</a>
 <a href="#cat-str">字符串</a>
 <a href="#cat-num">数字</a>
 <a href="#cat-dom">页面</a>
@@ -415,6 +416,36 @@ let c = { ...user, age: 20 };  // 复制并覆盖 age</code></pre>
 for (let k in { a: 1, b: 2 }) console.log(k);  // "a" "b"</code></pre>
 <p><code>of</code> 拿值，遍历数组用它；<code>in</code> 拿键，遍历对象用它。</p>
 <p class="pit">坑：<code>for...in</code> 遍历数组拿到的是字符串下标，别用。</p>
+</article>
+</section>
+<section class="cat" id="cat-class">
+<h2>类</h2>
+<article class="entry"><h3>类 class<span class="aka">class 类 模板 实例 构造函数 constructor</span></h3>
+<pre><code>class Dog {
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+  }
+  speak() {
+    return this.name + " 汪！";
+  }
+}
+const d = new Dog("旺财", 3);
+d.name;    // "旺财"
+d.speak(); // "旺财 汪！"</code></pre>
+<p>类是造对象的模板。<code>constructor</code> 在 <code>new</code> 的时候自动执行，用来给属性赋初值；方法写在类里面，不用写 <code>function</code>。</p>
+</article>
+<article class="entry"><h3>this<span class="aka">this 当前对象 方法</span></h3>
+<p>在方法里，<code>this</code> 指「点号前面的那个对象」。</p>
+<pre><code>const d = new Dog("旺财", 3);
+d.speak();   // 方法里的 this 就是 d</code></pre>
+<p class="pit">坑：把方法单独拿出来用（如 <code>let f = d.speak; f()</code>）时，this 就丢了。方法要连着对象一起点。</p>
+</article>
+<article class="entry"><h3>new 创建实例<span class="aka">new 实例 instance 实例化</span></h3>
+<pre><code>const a = new Dog("旺财", 3);
+const b = new Dog("小黑", 1);
+a === b   // false  两个不同的对象</code></pre>
+<p><code>new 类名(参数)</code> 每次都会造一个新对象，各自有自己的一份属性。</p>
 </article>
 </section>
 <section class="cat" id="cat-str">
