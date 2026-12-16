@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <div id="out"> </div>
+    <script>
+        //静默
+        function sleep(ms) {
+            return new Promise((resolve, reject) => {
+                setTimeout(resolve, ms)
+            })
+        }
+        //数数
+        async function count(i) {
+            let n = i + 1
+            await sleep(1000)
+            return n
+        }
+        async function main() {
+            for (let i = 0; i < 5; i++) {
+                let n
+                n = await count(i)
+                out.textContent += '->' + n
+                if (n == 5) {
+                    out.textContent += '结束'
+                }
+            }
+
+
+        }
+
+        //设置let
+        let out = document.querySelector("#out")
+        let tongyi = 0
+
+        main()
+        out.textContent += '预备'
+
+        sleep(500).then(() => {
+            out.textContent += '跑'
+            out.textContent += '先走一步'
+        }
+
+        )
+    </script>
+</body>
+
+</html>
