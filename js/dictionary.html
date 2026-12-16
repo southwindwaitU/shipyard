@@ -542,6 +542,31 @@ p.then(v =&gt; console.log(v));   // 1 秒后打印 done</code></pre>
 }
 wait(1000).then(() =&gt; console.log("1 秒后"));</code></pre>
 </article>
+<article class="entry"><h3>resolve 与 reject<span class="aka">resolve reject 成功 失败 状态 pending fulfilled rejected</span></h3>
+<p><code>new Promise((resolve, reject) =&gt; { ... })</code> 里，浏览器把两个函数交到你手上（名字随便起，约定叫这两个）：</p>
+<ul>
+<li><code>resolve(结果)</code>：做成了，交出结果，之后 <code>then</code> 收到它</li>
+<li><code>reject(原因)</code>：没做成，交出原因，之后 <code>catch</code> 收到它</li>
+</ul>
+<pre><code>let p = new Promise((resolve, reject) =&gt; {
+  let ok = Math.random() &lt; 0.5;
+  if (ok) resolve("送到了");
+  else reject("商家取消了");
+});
+p.then(v =&gt; console.log("成功:", v));
+p.catch(e =&gt; console.log("失败:", e));</code></pre>
+<p>一个 Promise 三种状态：等结果（pending）→ 成功（fulfilled）或 失败（rejected）。<b>只能了结一次</b>：先调 resolve 再调 reject，后面的被忽略。</p>
+<p>可以只用 <code>resolve</code>（不可能失败时）；两个都不调就永远 pending，<code>then</code> / <code>await</code> 永远等不到。</p>
+</article>
+<article class="entry"><h3>async/await 与 resolve/reject<span class="aka">async return resolve throw reject try catch 失败</span></h3>
+<pre><code>async function f() {
+  return 42;              // 等于 resolve(42)
+}
+async function g() {
+  throw new Error("坏了"); // 等于 reject(错误)
+}</code></pre>
+<p>async 函数里 <code>return</code> 就是 resolve，<code>throw</code> 就是 reject；<code>await</code> 等的 Promise 失败时会抛异常，用 <code>try / catch</code> 接。</p>
+</article>
 <article class="entry"><h3>async / await<span class="aka">async await 异步 等待 Promise</span></h3>
 <pre><code>async function main() {
   console.log("开始");
