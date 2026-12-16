@@ -530,6 +530,17 @@ console.log("3");
 });
 p.then(v =&gt; console.log(v));   // 1 秒后打印 done</code></pre>
 <p>Promise 是一个「将来才有结果」的盒子。成功走 <code>then</code>，失败走 <code>catch</code>。</p>
+<pre><code>new Promise((resolve, reject) =&gt; {
+  let ok = true;
+  if (ok) resolve("成功"); else reject("失败");
+})
+  .then(v =&gt; console.log("then:", v))
+  .catch(e =&gt; console.log("catch:", e));</code></pre>
+<p>把定时器包成 Promise 的写法：</p>
+<pre><code>function wait(ms) {
+  return new Promise(resolve =&gt; setTimeout(resolve, ms));
+}
+wait(1000).then(() =&gt; console.log("1 秒后"));</code></pre>
 </article>
 <article class="entry"><h3>async / await<span class="aka">async await 异步 等待 Promise</span></h3>
 <pre><code>async function main() {
@@ -539,6 +550,11 @@ p.then(v =&gt; console.log(v));   // 1 秒后打印 done</code></pre>
 }
 main();</code></pre>
 <p><code>async</code> 的函数返回 Promise；<code>await</code> 等一个 Promise 有结果再往下走，读起来像同步代码。</p>
+<pre><code>async function getValue() {
+  const v = await Promise.resolve(42);
+  return v;
+}
+getValue().then(v =&gt; console.log(v));   // 42</code></pre>
 <p class="pit">坑：<code>await</code> 只能写在 <code>async</code> 函数里。</p>
 </article>
 </section>
@@ -562,9 +578,16 @@ let all = document.querySelectorAll(".item");  // 全部</code></pre>
 <p>CSS 选择器怎么写，它就怎么找。</p>
 <p class="pit">坑：脚本要放在元素后面，或者等页面加载完，否则拿到的是 null。</p>
 </article>
-<article class="entry"><h3>改文字<span class="aka">textContent innerHTML 内容</span></h3>
-<pre><code>el.textContent = "新文字";        // 当纯文本
-el.innerHTML = "&lt;b&gt;粗&lt;/b&gt;";  // 当 HTML 解析</code></pre>
+<article class="entry"><h3>改文字<span class="aka">textContent innerHTML 内容 追加 +=</span></h3>
+<pre><code>&lt;div id="out"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+  const out = document.querySelector("#out");  // 先找到这个 div
+  out.textContent = "第一句";      // 写进去（覆盖）
+  out.textContent += "，第二句";   // 在原来的后面追加
+&lt;/script&gt;</code></pre>
+<p><code>=</code> 是覆盖，<code>+=</code> 是追加，等于 <code>out.textContent = out.textContent + "..."</code>。</p>
+<pre><code>el.innerHTML = "&lt;b&gt;粗&lt;/b&gt;";  // 当 HTML 解析，少用</code></pre>
 <p class="pit">坑：<code>innerHTML</code> 塞用户输入有注入风险，纯文字一律 <code>textContent</code>。</p>
 </article>
 <article class="entry"><h3>样式与 class<span class="aka">style classList 颜色 隐藏</span></h3>
