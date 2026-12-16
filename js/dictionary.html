@@ -292,18 +292,27 @@ greet("小明");        // 你好，小明
 greet("小明", "早");  // 早，小明</code></pre>
 <p>参数可以给默认值。实参给多了，多的丢掉；给少了，缺的是 <code>undefined</code>。</p>
 </article>
-<article class="entry"><h3>箭头函数<span class="aka">=&gt; 箭头函数 简写</span></h3>
-<pre><code>const add = (a, b) =&gt; a + b;
-const double = n =&gt; n * 2;
-const log = () =&gt; console.log("hi");</code></pre>
-<p><code>=&gt;</code> 左边参数，右边返回值。只有一行时可以省掉 <code>return</code> 和花括号。</p>
+<article class="entry"><h3>箭头函数<span class="aka">=&gt; 箭头函数 简写 无参数</span></h3>
+<p>写法：<code>(参数) =&gt; 要做的事</code>。左边是参数（没有就写空括号 <code>()</code>），右边是函数体。</p>
+<pre><code>const add = (a, b) =&gt; a + b;           // 两个参数，返回相加的结果
+const double = n =&gt; n * 2;             // 一个参数可以省略括号
+const log = () =&gt; console.log("hi");   // 没有参数：写空括号 ()
+const later = () =&gt; console.log("2");  // 一个「还没执行」的函数</code></pre>
+<p><code>() =&gt; console.log("2")</code> 的意思是：<b>造一个函数</b>，它不接收参数，将来被调用时才会执行 <code>console.log("2")</code>。现在写出来并不会立刻打印。</p>
+<p>只有一行时可以省掉 <code>return</code> 和花括号；多行要写 <code>{ ... return 值 }</code>。</p>
+<p class="pit">坑：<code>() =&gt; console.log("2")</code> 是函数本身，<code>console.log("2")</code> 是立刻调用的结果——传给 setTimeout 的必须是前者。</p>
 </article>
-<article class="entry"><h3>回调函数<span class="aka">callback 回调 函数作参数</span></h3>
-<pre><code>function run(fn) {
-  fn("跑完了");
+<article class="entry"><h3>回调函数<span class="aka">callback 回调 函数作参数 传函数</span></h3>
+<p>把函数当参数传进去，由别人决定什么时候调用它。</p>
+<pre><code>function run(fn) {            // fn 是形参，收到的会是一个函数
+  fn("跑完了");               // 在这里调用它
 }
-run(msg =&gt; console.log(msg));</code></pre>
-<p>把函数当参数传进去，由别人挑时候调用。数组方法、事件监听都是这个套路。</p>
+run(msg =&gt; console.log(msg));  // 传进去一个函数</code></pre>
+<ul>
+<li><code>run</code> 的参数 <code>fn</code>：一个函数。</li>
+<li>调用时传的 <code>msg =&gt; console.log(msg)</code>：一个「收到 msg 就打印」的函数。</li>
+</ul>
+<p>常见于：数组的 <code>map</code> / <code>filter</code>、事件监听、定时器。传的是函数本身（不带括号），不是调用结果。</p>
 </article>
 <article class="entry"><h3>作用域<span class="aka">scope 作用域 变量可见 局部 全局</span></h3>
 <pre><code>let x = "外面";
@@ -529,6 +538,7 @@ console.log("3");
   setTimeout(() =&gt; resolve("done"), 1000);
 });
 p.then(v =&gt; console.log(v));   // 1 秒后打印 done</code></pre>
+<p>写法：<code>new Promise((resolve, reject) =&gt; { ... })</code>。括号里的函数会立刻执行，浏览器把 <code>resolve</code>、<code>reject</code> 两个函数交给它——你在里面调用它们来交结果。</p>
 <p>Promise 是一个「将来才有结果」的盒子。成功走 <code>then</code>，失败走 <code>catch</code>。</p>
 <pre><code>new Promise((resolve, reject) =&gt; {
   let ok = true;
@@ -574,6 +584,7 @@ async function g() {
   console.log("1 秒后");
 }
 main();</code></pre>
+<p>读法：<code>async function 名字() { ... }</code> —— 在函数前加 <code>async</code>，表示这个函数是异步的；<code>await 某个Promise</code> —— 等它出结果，再继续往下走，结果值可以直接用。</p>
 <p><code>async</code> 的函数返回 Promise；<code>await</code> 等一个 Promise 有结果再往下走，读起来像同步代码。</p>
 <pre><code>async function getValue() {
   const v = await Promise.resolve(42);
