@@ -9,4 +9,5 @@ programs/心算十题.html,pass,2026-12-14,"函数、循环、随机数、输入
 programs/角色卡.html,pass,2026-12-14,"对象、属性读写、对象作参数、Math.max",通过验收（5 组场景）
 programs/计数器工厂.html,pass,2026-12-15,"函数返回函数、作用域、闭包",通过验收（两个计数器互不影响）
 programs/角色卡2.0.html,pass,2026-12-15,"class、constructor、this、new、方法",通过验收（类版角色卡）
-summary,level,2026-12-15,"已掌握：变量、输入输出、条件、循环、数组、函数、对象、闭包、类与 this、格式化、校验；未接触：异步、模块、DOM","续接：异步 → 模块/DOM"
+programs/慢速报数.html,pass,2026-12-16,"setTimeout、Promise、async/await、DOM textContent","通过验收（0ms 预备，520ms 跑，随后 1 秒一个 1..5，5040ms 结束）"
+summary,level,2026-12-16,"已掌握：变量、输入输出、条件、循环、数组、函数、对象、闭包、类与 this、异步与 Promise、格式化、校验；未接触：模块、DOM 事件","续接：模块/DOM"
