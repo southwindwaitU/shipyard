@@ -57,6 +57,7 @@ footer{color:#a89f8c;font-size:12px;text-align:center;padding:50px 0 30px}
 <a href="#cat-class">类</a>
 <a href="#cat-str">字符串</a>
 <a href="#cat-num">数字</a>
+<a href="#cat-async">异步</a>
 <a href="#cat-dom">页面</a>
 <a href="#cat-misc">杂项</a>
 </nav>
@@ -511,6 +512,34 @@ Number.isInteger(Infinity) // false</code></pre>
 <p><code>Number.isInteger(x)</code>：是整数返回 <code>true</code>，否则 <code>false</code>。字符串一律 <code>false</code>。</p>
 <p>另一种写法：<code>n % 1 === 0</code>，余数为 0 就是整数。</p>
 <p class="pit">坑：<code>prompt</code> 拿到的是字符串，<code>"3"</code> 要先 <code>Number()</code> 再判断。</p>
+</article>
+</section>
+<section class="cat" id="cat-async">
+<h2>异步</h2>
+<article class="entry"><h3>异步<span class="aka">async 异步 同步 非阻塞 回调 顺序</span></h3>
+<p>同步：一行一行等它做完。异步：先把活交出去，结果好了再通知你。</p>
+<pre><code>console.log("1");
+setTimeout(() =&gt; console.log("2"), 1000);
+console.log("3");
+// 输出顺序：1、3、2</code></pre>
+<p class="pit">坑：回调里的结果不会「等」在外面；setTimeout 后面那行会先跑。</p>
+</article>
+<article class="entry"><h3>Promise<span class="aka">Promise 承诺 then catch 异步结果</span></h3>
+<pre><code>let p = new Promise((resolve, reject) =&gt; {
+  setTimeout(() =&gt; resolve("done"), 1000);
+});
+p.then(v =&gt; console.log(v));   // 1 秒后打印 done</code></pre>
+<p>Promise 是一个「将来才有结果」的盒子。成功走 <code>then</code>，失败走 <code>catch</code>。</p>
+</article>
+<article class="entry"><h3>async / await<span class="aka">async await 异步 等待 Promise</span></h3>
+<pre><code>async function main() {
+  console.log("开始");
+  await new Promise(resolve =&gt; setTimeout(resolve, 1000));
+  console.log("1 秒后");
+}
+main();</code></pre>
+<p><code>async</code> 的函数返回 Promise；<code>await</code> 等一个 Promise 有结果再往下走，读起来像同步代码。</p>
+<p class="pit">坑：<code>await</code> 只能写在 <code>async</code> 函数里。</p>
 </article>
 </section>
 <section class="cat" id="cat-dom">
