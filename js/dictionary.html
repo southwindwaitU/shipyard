@@ -681,6 +681,23 @@ el.classList.contains("active");  // true / false</code></pre>
 <p>删除：<code>li.remove()</code>，把这个元素从页面上拿掉。</p>
 <p class="pit">坑：<code>list</code> 不是自带的变量，要先 <code>let list = document.querySelector("#list")</code> 才有它。</p>
 </article>
+<article class="entry"><h3>删除元素<span class="aka">remove 删除 移除 删掉 list</span></h3>
+<pre><code>&lt;button id="del"&gt;删掉它&lt;/button&gt;
+&lt;p id="note"&gt;一段文字&lt;/p&gt;
+
+&lt;script&gt;
+  let del = document.querySelector("#del");
+  let note = document.querySelector("#note");
+  del.addEventListener("click", () =&gt; {
+    note.remove();          // 把这个元素从页面上拿掉
+  });
+&lt;/script&gt;</code></pre>
+<p>删列表里的一条：在每条自己的点击回调里调用 <code>li.remove()</code>——<code>li</code> 就是要删的那一条。</p>
+<pre><code>li.addEventListener("click", () =&gt; {
+  li.remove();
+});</code></pre>
+<p class="pit">坑：<code>remove()</code> 括号里不填东西；要删谁就点谁的方法，写别的元素的 <code>remove()</code> 删不到它。</p>
+</article>
 <article class="entry"><h3>定时器 setTimeout<span class="aka">setTimeout setInterval 延时 间隔 毫秒 回调 参数</span></h3>
 <p>写法：<code>setTimeout(要执行的函数, 等待的毫秒数)</code></p>
 <ul>
