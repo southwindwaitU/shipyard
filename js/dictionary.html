@@ -58,6 +58,7 @@ footer{color:#a89f8c;font-size:12px;text-align:center;padding:50px 0 30px}
 <a href="#cat-str">字符串</a>
 <a href="#cat-num">数字</a>
 <a href="#cat-async">异步</a>
+<a href="#cat-mod">模块</a>
 <a href="#cat-dom">页面</a>
 <a href="#cat-misc">杂项</a>
 </nav>
@@ -592,6 +593,36 @@ main();</code></pre>
 }
 getValue().then(v =&gt; console.log(v));   // 42</code></pre>
 <p class="pit">坑：<code>await</code> 只能写在 <code>async</code> 函数里。</p>
+</article>
+</section>
+<section class="cat" id="cat-mod">
+<h2>模块</h2>
+<article class="entry"><h3>export 导出<span class="aka">export 导出 模块 default</span></h3>
+<p>想让别的文件能用这个文件里的东西，就在它前面加 <code>export</code>：</p>
+<pre><code>// character.mjs
+export class Character {
+  constructor(name) { this.name = name; }
+}
+
+export function add(a, b) {
+  return a + b;
+}
+
+export const PI = 3.14;</code></pre>
+<p>一个文件可以导出很多个（「具名导出」）。另一种：<code>export default 某个值</code>，一个文件只能有一个 default。</p>
+</article>
+<article class="entry"><h3>import 导入<span class="aka">import from 导入 模块 路径 相对</span></h3>
+<pre><code>// main.mjs
+import { Character, add } from "./character.mjs";   // 名字要和 export 的一致
+
+let hero = new Character("勇者");</code></pre>
+<p>读法：<code>import { 要拿的名字 } from "文件路径"</code>。<code>./</code> 表示同一个文件夹，后缀 <code>.mjs</code> 不能省。</p>
+<pre><code>import { add as sum } from "./math.mjs";   // 改名
+import * as m from "./math.mjs";          // 全部拿进来，用 m.add</code></pre>
+</article>
+<article class="entry"><h3>怎么跑模块<span class="aka">type="module" script .mjs node 运行 服务器 CORS</span></h3>
+<p>Node 里：文件后缀用 <code>.mjs</code>，在终端运行 <code>node main.mjs</code>，不需要别的配置。</p>
+<p>浏览器里：<code>&lt;script type="module" src="./main.js"&gt;&lt;/script&gt;</code>，加了 <code>type="module"</code> 才能 import/export。直接双击 file:// 打开会被浏览器拦（CORS），要起本地服务器。</p>
 </article>
 </section>
 <section class="cat" id="cat-dom">
