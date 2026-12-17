@@ -59,6 +59,7 @@ footer{color:#a89f8c;font-size:12px;text-align:center;padding:50px 0 30px}
 <a href="#cat-num">数字</a>
 <a href="#cat-async">异步</a>
 <a href="#cat-mod">模块</a>
+<a href="#cat-ts">TypeScript</a>
 <a href="#cat-dom">页面</a>
 <a href="#cat-misc">杂项</a>
 </nav>
@@ -623,6 +624,66 @@ import * as m from "./math.mjs";          // 全部拿进来，用 m.add</code><
 <article class="entry"><h3>怎么跑模块<span class="aka">type="module" script .mjs node 运行 服务器 CORS</span></h3>
 <p>Node 里：文件后缀用 <code>.mjs</code>，在终端运行 <code>node main.mjs</code>，不需要别的配置。</p>
 <p>浏览器里：<code>&lt;script type="module" src="./main.js"&gt;&lt;/script&gt;</code>，加了 <code>type="module"</code> 才能 import/export。直接双击 file:// 打开会被浏览器拦（CORS），要起本地服务器。</p>
+</article>
+</section>
+<section class="cat" id="cat-ts">
+<h2>TypeScript</h2>
+<article class="entry"><h3>类型标注<span class="aka">TypeScript TS 类型标注 number string boolean 变量 函数 参数 返回值</span></h3>
+<p>TS = JS + 类型标注。写法：在名字后面加 <code>: 类型</code>。</p>
+<pre><code>let n: number = 3;
+let name: string = "小明";
+let ok: boolean = true;
+
+function add(a: number, b: number): number {
+  return a + b;
+}</code></pre>
+<ul>
+<li>变量：<code>名字: 类型 = 值</code></li>
+<li>参数：<code>function 名字(参数: 类型)</code>；返回值写在括号后面 <code>): 类型</code>；不返回值写 <code>: void</code></li>
+<li>常用类型：<code>number</code>、<code>string</code>、<code>boolean</code>、数组 <code>number[]</code>、对象 <code>{ x: number }</code></li>
+</ul>
+<p class="pit">坑：类型写错了编辑器会标红，但运行的时候类型会被抹掉——TS 不做运行时的类型检查。</p>
+</article>
+<article class="entry"><h3>interface 与 type<span class="aka">interface type 对象类型 形状 可选 联合 类型别名</span></h3>
+<pre><code>interface User {
+  name: string;
+  age?: number;          // ? 表示这个字段可以没有
+}
+
+let u: User = { name: "小明" };
+
+type Status = "open" | "closed";   // 只能取这两个值
+let s: Status = "open";</code></pre>
+<p><code>interface 名字 { 字段: 类型; ... }</code> 描述一个对象长什么样；<code>?</code> 让字段可选；<code>|</code> 表示「或」。</p>
+</article>
+<article class="entry"><h3>泛型<span class="aka">泛型 泛型参数 &lt;T&gt; Array Promise 类型参数</span></h3>
+<pre><code>let list: string[] = ["a", "b"];          // 字符串数组
+let list2: Array&lt;string&gt; = ["a", "b"];    // 一个意思
+let p: Promise&lt;number&gt; = Promise.resolve(1);
+function first&lt;T&gt;(arr: T[]): T { return arr[0]; }</code></pre>
+<p><code>&lt;T&gt;</code> 是一个「类型变量」：用的时候换成具体类型。常见的有 <code>Array&lt;T&gt;</code>、<code>Promise&lt;T&gt;</code>、<code>Record&lt;K, V&gt;</code>、<code>Map&lt;K, V&gt;</code>。</p>
+<p>读代码时先会认：<code>Map&lt;string, number&gt;</code> 就是「键是字符串、值是数字的 Map」。</p>
+</article>
+<article class="entry"><h3>类型收窄与断言<span class="aka">typeof instanceof as any unknown 类型守卫 收窄 断言</span></h3>
+<pre><code>function show(x: string | number) {
+  if (typeof x === "string") {
+    x.toUpperCase();        // 这里 TS 知道 x 是 string
+  } else {
+    x.toFixed(2);           // 这里知道是 number
+  }
+}
+
+let v = something as string;  // 断言：我保证它是 string（TS 不再检查）
+let a: any = something;       // 放弃检查
+let u: unknown = something;   // 未知，用之前要先收窄</code></pre>
+<p>用 <code>typeof</code> / <code>instanceof</code> / <code>in</code> 判断之后，TS 会自动把类型「收窄」到确定的那一种。</p>
+</article>
+<article class="entry"><h3>运行 TS 与 import type<span class="aka">node 直接运行 ts 类型剥离 import type readonly</span></h3>
+<pre><code>node main.ts</code></pre>
+<p>Node 24 可以直接跑带类型标注的 <code>.ts</code>：类型会被抹掉，只留 JS。导入写相对路径带 <code>.ts</code> 后缀：<code>import { Character } from "./character.ts"</code>。</p>
+<pre><code>import type { User } from "./types.ts";   // 只导入类型（编译后消失）
+let arr: readonly string[] = ["a"];        // 只读数组</code></pre>
+<p class="pit">坑：Node 原生跑 TS 只支持「能直接抹掉」的语法；<code>enum</code>、<code>namespace</code> 这类不行。</p>
 </article>
 </section>
 <section class="cat" id="cat-dom">
