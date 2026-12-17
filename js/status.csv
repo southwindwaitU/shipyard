@@ -11,4 +11,6 @@ programs/计数器工厂.html,pass,2026-12-15,"函数返回函数、作用域、
 programs/角色卡2.0.html,pass,2026-12-15,"class、constructor、this、new、方法",通过验收（类版角色卡）
 programs/慢速报数.html,pass,2026-12-16,"setTimeout、Promise、async/await、DOM textContent","通过验收（0ms 预备，520ms 跑，随后 1 秒一个 1..5，5040ms 结束）"
 programs/待办清单.html,pass,2026-12-17,"DOM、querySelector、click、createElement/append、remove、trim",通过验收（添加/空白/删除指定项/刷新清空）
-summary,level,2026-12-17,"已掌握：变量、输入输出、条件、循环、数组、函数、对象、闭包、类与 this、异步与 Promise、DOM 与事件、格式化、校验；未接触：模块","续接：模块（import/export）"
+programs/角色卡3.0/character.mjs,pass,2026-12-17,"ES 模块、export 类","被 main.mjs 导入，随对局验收"
+programs/角色卡3.0/main.mjs,pass,2026-12-17,"ES 模块、import、console.log","node main.mjs 输出完整对局，勇者赢了"
+summary,level,2026-12-17,"已掌握：变量、输入输出、条件、循环、数组、函数、对象、闭包、类与 this、异步与 Promise、DOM 与事件、模块 export/import、格式化、校验","续接：读 DSH 源码（TypeScript）"
