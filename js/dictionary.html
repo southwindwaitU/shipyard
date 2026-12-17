@@ -607,11 +607,11 @@ document.write("合计：" + total + "&lt;br&gt;");</code></pre>
 <p class="pit">坑：标签必须作为「要被写出去的内容」出现。判断标准只有一条：它在引号里，还是引号外。引号外，JS 会把 <code>&lt;p&gt;</code> 当成「小于 p 大于」的比较运算，运行时通常报 <code>ReferenceError: p is not defined</code>，代码不再执行。</p>
 <p class="pit">坑：<code>\n</code> 只在 <code>&lt;pre&gt;</code> 和 <code>&lt;textarea&gt;</code> 里当换行，普通页面里它只算一个空白。</p>
 </article>
-<article class="entry"><h3>找到元素<span class="aka">querySelector DOM 选择器</span></h3>
-<pre><code>let btn = document.querySelector("#go");       // id
-let first = document.querySelector(".item");   // class 第一个
-let all = document.querySelectorAll(".item");  // 全部</code></pre>
-<p>CSS 选择器怎么写，它就怎么找。</p>
+<article class="entry"><h3>找到元素<span class="aka">querySelector querySelectorAll DOM 选择器</span></h3>
+<pre><code>let btn = document.querySelector("#go");       // 找 id="go" 的元素，找不到返回 null
+let first = document.querySelector(".item");   // 找 class="item" 的第一个
+let all = document.querySelectorAll(".item");  // 全部（一个列表）</code></pre>
+<p><code>document.querySelector("#todo")</code> 里 <code>#</code> 表示按 id 找；<code>.item</code> 表示按 class 找。找到后就能读它、改它、给它挂事件。</p>
 <p class="pit">坑：脚本要放在元素后面，或者等页面加载完，否则拿到的是 null。</p>
 </article>
 <article class="entry"><h3>改文字<span class="aka">textContent innerHTML 内容 追加 +=</span></h3>
@@ -633,14 +633,21 @@ el.classList.remove("active");
 el.classList.toggle("active");
 el.classList.contains("active");  // true / false</code></pre>
 </article>
-<article class="entry"><h3>读输入<span class="aka">value input 输入框</span></h3>
-<pre><code>let v = input.value;  // 永远是字符串
-Number(input.value);  // 要算数先转</code></pre>
+<article class="entry"><h3>读输入<span class="aka">value input 输入框 清空</span></h3>
+<pre><code>&lt;input id="todo"&gt;
+
+&lt;script&gt;
+  let input = document.querySelector("#todo");
+  let v = input.value;   // 读现在输入框里的字，永远是字符串
+  input.value = "";      // 清空输入框
+&lt;/script&gt;</code></pre>
+<p>输入框里可填的、可读的是 <code>.value</code>；要算数先 <code>Number(input.value)</code>。</p>
 </article>
 <article class="entry"><h3>事件<span class="aka">addEventListener click 点击 监听</span></h3>
 <pre><code>button.addEventListener("click", () =&gt; {
   console.log("被点了");
 });</code></pre>
+<p>读法：<code>某个元素.addEventListener("事件名", 要做的事)</code>。事件名是 <code>"click"</code>（点击）；第二项是一个函数，点击发生时浏览器会调用它。</p>
 <p>事件是「发生了什么」，回调是「发生的时候做什么」。</p>
 </article>
 <article class="entry"><h3>按钮点击：完整例子<span class="aka">button 按钮 click 点击 完整 例子 计数器</span></h3>
@@ -660,10 +667,11 @@ Number(input.value);  // 要算数先转</code></pre>
 <p>按钮先在 HTML 里写好，脚本放在它<b>后面</b>，就能找到它并挂上点击监听。</p>
 <p class="pit">坑：脚本放在按钮前面，<code>querySelector</code> 会拿到 <code>null</code>，报「Cannot read properties of null」。</p>
 </article>
-<article class="entry"><h3>创建元素<span class="aka">createElement append 添加</span></h3>
-<pre><code>let li = document.createElement("li");
-li.textContent = "新的一行";
-list.append(li);</code></pre>
+<article class="entry"><h3>创建元素<span class="aka">createElement append 添加 remove 删除</span></h3>
+<pre><code>let li = document.createElement("li");   // 造一个 &lt;li&gt;（还没在页面上）
+li.textContent = "新的一行";               // 给它写上文字
+list.append(li);                         // 放进 &lt;ul id="list"&gt; 里，这时才看得见</code></pre>
+<p>删除：<code>li.remove()</code>，把这个元素从页面上拿掉。</p>
 </article>
 <article class="entry"><h3>定时器 setTimeout<span class="aka">setTimeout setInterval 延时 间隔 毫秒 回调 参数</span></h3>
 <p>写法：<code>setTimeout(要执行的函数, 等待的毫秒数)</code></p>
