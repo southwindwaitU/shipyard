@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <input id="todo">
+    <button id="add">添加</button>
+    <ul id="list"></ul>
+    <script>
+        let add = document.querySelector("#add")
+        let input = document.querySelector("#todo")
+        let list = document.querySelector("#list")
+
+
+        add.addEventListener("click", () => {
+
+            let v = input.value
+            if (v.trim() === "") {
+
+            } else {
+                let li = document.createElement("li")
+                li.textContent = v
+                li.addEventListener("click", () => {
+                    li.remove()
+                })
+                list.append(li)
+                input.value = ""
+            }
+
+
+        })
+
+
+
+    </script>
+</body>
+
+</html>
