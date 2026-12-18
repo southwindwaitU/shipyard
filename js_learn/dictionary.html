@@ -275,21 +275,6 @@ while (n &gt; 0) {
   console.log(i);
 }</code></pre>
 </article>
-<article class="entry"><h3>try / catch / finally<span class="aka">try catch finally throw 抛错 捕获 异常 错误</span></h3>
-<pre><code>try {
-  console.log("先做点事");
-  throw new Error("坏了");      // 把错误扔出去
-  console.log("这一行不会执行");  // throw 之后立刻跳出 try
-} catch (e) {                   // 接住被扔出来的错误
-  console.log("接住了:", e.message);
-} finally {
-  console.log("收尾");           // 不管成功失败都会执行
-}</code></pre>
-<p>把可能出错的代码放 <code>try</code> 里；一出错就跳到 <code>catch</code>，<code>e</code> 就是抛出来的那个错误。没出错就不进 <code>catch</code>。</p>
-<p><code>throw 东西</code>：把错误扔出去（通常是 <code>new Error("说明")</code>）。没人 catch 的话程序就报错停下。</p>
-<p><code>finally</code>：可有可无；不管成功还是失败都会跑，常用来做收尾。</p>
-<p class="pit">坑：<code>catch (e)</code> 里的 e 在 TS 里是 <code>unknown</code>，不能直接读 <code>e.message</code>；先用 <code>e instanceof Error</code> 判断。</p>
-</article>
 </section>
 <section class="cat" id="cat-fn">
 <h2>函数</h2>
@@ -427,33 +412,6 @@ user["full name"]  // 键带空格时用方括号</code></pre>
 <pre><code>user.city = "上海";  // 加属性
 delete user.age;     // 删属性</code></pre>
 </article>
-<article class="entry"><h3>Map<span class="aka">Map get set has delete size 键值对 查表</span></h3>
-<p>也是「键 → 值」，但键可以用任何类型，而且有现成的增删查方法，适合「按名字找东西」。</p>
-<pre><code>let bag = new Map&lt;string, number&gt;();  // 键是 string，值是 number
-bag.set("苹果", 3);    // 存：键 "苹果" → 值 3
-bag.set("梨", 5);
-bag.get("苹果");       // 3；键不存在时返回 undefined
-bag.has("梨");         // true；只问「有没有这个键」
-bag.size;              // 2；几对键值
-
-bag.delete("梨");      // 删掉这一对；真删了返回 true
-bag.get("梨");         // undefined
-
-for (let [key, value] of bag) {  // 按存入顺序逐个取出 [键, 值]
-  console.log(key, value);
-}
-[...bag.keys()]        // ["苹果"]；所有键组成的新数组
-                       // （和 for...of 一样，顺序就是存入顺序）</code></pre>
-<ul>
-<li><code>new Map&lt;键类型, 值类型&gt;()</code>：新建空表；类型可以省略</li>
-<li><code>set(键, 值)</code>：存；同一个键再存会覆盖旧值</li>
-<li><code>get(键)</code>：取；没有这个键给 <code>undefined</code></li>
-<li><code>has(键)</code>：有没有，返回 true / false</li>
-<li><code>delete(键)</code>：删</li>
-<li><code>size</code>：数量，不是方法，所以不加括号</li>
-</ul>
-<p class="pit">坑：Map 不能用点号取值，<code>bag.苹果</code> 不行；要用 <code>bag.get("苹果")</code>。</p>
-</article>
 <article class="entry"><h3>解构<span class="aka">解构 取值 拆包</span></h3>
 <pre><code>let { name, age } = user;
 let [first, second] = [10, 20];</code></pre>
@@ -500,52 +458,6 @@ d.speak();   // 方法里的 this 就是 d</code></pre>
 const b = new Dog("小黑", 1);
 a === b   // false  两个不同的对象</code></pre>
 <p><code>new 类名(参数)</code> 每次都会造一个新对象，各自有自己的一份属性。</p>
-</article>
-<article class="entry"><h3>继承 extends 与 super<span class="aka">继承 extends super 父类 子类 重写 instanceof</span></h3>
-<pre><code>class Animal {
-  constructor(name) {
-    this.name = name;
-  }
-  speak() {
-    return this.name + " 叫了一声";
-  }
-}
-
-class Dog extends Animal {        // Dog 继承 Animal
-  constructor(name) {
-    super(name);                  // 先让父类 Animal 的 constructor 干活
-  }
-  speak() {                       // 写同名方法 = 覆盖父类的
-    return super.speak() + "：汪！";  // super.方法() 调父类那一版
-  }
-}
-
-let d = new Dog("旺财");
-d.speak();          // "旺财 叫了一声：汪！"
-d instanceof Dog;    // true
-d instanceof Animal; // true：Dog 也是 Animal
-d instanceof Error;  // false</code></pre>
-<p>子类自动拥有父类的属性和方法，还能加自己的、或写同名方法覆盖父类。构造函数里必须先调用 <code>super(参数)</code>，再用 <code>this</code>。</p>
-</article>
-<article class="entry"><h3>自定义错误 extends Error<span class="aka">extends Error code cause ErrorOptions 错误类 自定义异常</span></h3>
-<pre><code>class ShipError extends Error {
-  readonly code: string;        // 稳定的错误代号，给程序判断用
-
-  constructor(message: string, code: string, options?: ErrorOptions) {
-    super(message, options);    // 交给父类 Error：message、cause
-    this.code = code;
-    this.name = "ShipError";    // 打印时显示的名字
-  }
-}
-
-throw new ShipError("部件已装过", "PART_ALREADY_INSTALLED");</code></pre>
-<ul>
-<li><code>super(message, options)</code>：调用父类 <code>Error</code> 的构造函数；<code>message</code> 是给人看的说明，<code>options</code> 可带 <code>{ cause: 原始错误 }</code></li>
-<li><code>this.code</code>：机器判断用的稳定代号（自己定的字符串）；不要靠解析 message 来判断错误种类</li>
-<li><code>this.name</code>：错误的名字，一般写类名</li>
-<li><code>options?: ErrorOptions</code>：可选参数，<code>?</code> 表示可以不传</li>
-</ul>
-<p>什么时候用：捕获后要按种类做不同处理时。用 <code>e instanceof ShipError</code> 认出它，再读 <code>e.code</code>。</p>
 </article>
 </section>
 <section class="cat" id="cat-str">
@@ -751,27 +663,6 @@ let p: Promise&lt;number&gt; = Promise.resolve(1);
 function first&lt;T&gt;(arr: T[]): T { return arr[0]; }</code></pre>
 <p><code>&lt;T&gt;</code> 是一个「类型变量」：用的时候换成具体类型。常见的有 <code>Array&lt;T&gt;</code>、<code>Promise&lt;T&gt;</code>、<code>Record&lt;K, V&gt;</code>、<code>Map&lt;K, V&gt;</code>。</p>
 <p>读代码时先会认：<code>Map&lt;string, number&gt;</code> 就是「键是字符串、值是数字的 Map」。</p>
-</article>
-<article class="entry"><h3>private 与 readonly<span class="aka">private readonly 私有 只读 访问修饰符 封装</span></h3>
-<pre><code>class Ship {
-  private parts = new Map&lt;string, string&gt;();  // 只有 Ship 自己的方法能用
-  readonly name: string;                     // 赋值一次后不能再改
-
-  constructor(name: string) {
-    this.name = name;                        // 在 constructor 里第一次赋值可以
-  }
-
-  has(name: string): boolean {               // 对外的方法
-    return this.parts.has(name);             // 类里面能用 private 的 parts
-  }
-}
-
-let s = new Ship("小船");
-s.name;         // "小船"：readonly 可以读
-s.name = "大船"; // 报错：readonly 不能改
-s.parts;        // 报错：private 不能在类外面访问</code></pre>
-<p>写在字段或方法前面。<code>private</code> = 只给自己类里用；<code>readonly</code> = 初始化后只读。它们只在 TS 检查时生效，运行时还是普通属性。</p>
-<p class="pit">坑：Node 直接跑 TS 不支持 <code>constructor(private name: string)</code> 这种「参数属性」写法；要在类里先声明字段，再在 constructor 里赋值（如上面 <code>name</code>）。</p>
 </article>
 <article class="entry"><h3>类型收窄与断言<span class="aka">typeof instanceof as any unknown 类型守卫 收窄 断言</span></h3>
 <pre><code>function show(x: string | number) {
