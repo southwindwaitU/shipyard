@@ -50,7 +50,7 @@ step 后 world: { tick: 3, x: 20 }
 - `speed` 是 engine 自己的状态：engine 服务注销后，`services.engine` 为 `undefined`，旧的 speed 不再存在。
 - 谁依赖 engine，谁就要检查 engine 是否还在：不在就停在等待状态，不能拿着不存在的服务继续跑。
 
-## 留下的问题
+## 接下来的问题
 
-- 如果“船的惯性速度”也算船本身的状态，那它应该和 engine 自己的 `speed` 分开存放；两者的归属需要写进契约。
-- engine 在 `move` 中途抛错时，world 已经被改了一半怎么办？这是下一项要实验的：失败回滚。
+- 船的“惯性速度”和 engine 自己的推力怎么分开：见 [inertia 实验](../inertia/README.md)。
+- 插件装上时登记了 effect 后抛错，已经登记的东西怎么撤回：见 [failed-install 实验](../failed-install/README.md)。
