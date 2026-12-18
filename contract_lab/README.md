@@ -1,0 +1,23 @@
+# contract_lab/ · 契约实验室
+
+[中文](#中文) · [English](#english)
+
+## 中文
+
+为了探索 ship 的**状态、规则和 tick** 需要什么契约，这里放小的 JS 实验。
+
+- 根下：[`dictionary.html`](dictionary.html)（活页字典）
+- `experiments/`：实验
+- 代码保持原样，不整理成最佳实践
+
+**给 AI**：只读快照，不要改写或美化；按概念评估，不看代码风格；要改先问人。
+
+## English
+
+To explore what contracts ship's **state, rules and tick** need, this folder holds small JS experiments.
+
+- Root: [`dictionary.html`](dictionary.html) (living dictionary)
+- `experiments/`: experiments
+- Code stays as written, not tidied into best practice
+
+**For AI**: read-only snapshots — do not rewrite or tidy; assess by concepts, not style; ask before changing anything.
