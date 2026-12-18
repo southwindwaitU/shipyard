@@ -70,6 +70,58 @@ console.log(world); // 打印整份对象：{ tick: 0, x: 10, speed: 5 }</code><
 <p>为什么要把它们装进对象：帧数、位置、速度是一组要一起传、一起存的数据。装进 <code>world</code> 后，规则可以写 <code>engine(world)</code>、<code>move(world)</code>，快照可以直接 <code>JSON.stringify(world)</code>。</p>
 </article>
 
+<article class="entry"><h3>JSON.stringify 与 JSON.parse<span class="aka">JSON 字符串 序列化 反序列化 快照 副本 恢复 存储</span></h3>
+<pre><code>let world = { tick: 6, x: 35, speed: 10 }
+
+let snapshot = JSON.stringify(world) // 对象 → JSON 字符串
+// snapshot 的内容是 '{"tick":6,"x":35,"speed":10}'
+
+let copy = JSON.parse(snapshot)      // JSON 字符串 → 新对象
+copy.x = 123                         // 改副本
+// world.x 还是 35</code></pre>
+<ul>
+<li><code>JSON.stringify(值)</code>：把一份由数字、字符串、布尔、数组、对象组成的数据，变成 JSON 字符串；存文件、传数据时用。</li>
+<li><code>JSON.parse(字符串)</code>：把 JSON 字符串变回一份<b>新对象</b>；改这份新对象不影响原来的对象。</li>
+<li><code>let snapshot = ...</code>：声明变量 <code>snapshot</code>，保存这个字符串。</li>
+<li><code>let copy = ...</code>：声明变量 <code>copy</code>，保存解析出来的新对象。</li>
+</ul>
+<p><code>world = JSON.parse(snapshot)</code>：把变量 <code>world</code> 改成指向一份从快照生成的新对象（用 <code>let</code> 声明的变量才允许这样重新赋值）。原来被改坏的旧对象不再被 <code>world</code> 引用。</p>
+<p class="pit">坑：JSON 存不了函数。规则（如 <code>engine</code>、<code>move</code>）不会出现在快照里；状态（<code>world</code>）只放数据。</p>
+</article>
+
+<article class="entry"><h3>throw / try / catch<span class="aka">throw try catch Error message 错误 异常 捕获 抛错</span></h3>
+<pre><code>function bad(world) {
+  world.x = 999;             // 先改数据
+  throw new Error("boom");   // 再抛出错误
+}
+
+try {
+  bad(world);                // 调用可能出错的函数
+  console.log("不会执行");   // 上面抛错后，这一行被跳过
+} catch (e) {
+  console.log("接住错误:", e.message); // e.message 是 "boom"
+}
+// catch 之后 world.x 仍是 999：catch 不会自动恢复数据</code></pre>
+<ul>
+<li><code>throw 值</code>：把错误扔出去，当前函数后面的代码立刻停止执行。</li>
+<li><code>new Error("boom")</code>：创建一个 Error 对象，括号里的 <code>"boom"</code> 是给 <code>message</code> 的文字。</li>
+<li><code>try { ... }</code>：把可能出错的代码放里面；里面一旦抛错，就跳到同级的 <code>catch</code>。</li>
+<li><code>catch (e) { ... }</code>：<code>e</code> 是接到的错误（这里是 Error 对象）；<code>e.message</code> 读它的说明文字。</li>
+</ul>
+<p>本实验里的用途：<code>bad</code> 改完数据才抛错，<code>catch</code> 接住后数据已经半改。要恢复得自己做：出错前存快照，失败时把它解析回去。</p>
+</article>
+
+<article class="entry"><h3>console.log 与 \n 换行<span class="aka">console.log 打印 输出 换行 字符串 转义 反斜杠 n 多个参数</span></h3>
+<pre><code>console.log("快照:")        // 打印一段文字，并自动换行
+console.log("\n快照:")      // 最前面多一个空行：\n 表示换行
+console.log("JSON:", snapshot) // 多个值用逗号隔开，打印时用空格分隔</code></pre>
+<ul>
+<li><code>console.log(值1, 值2, ...)</code>：把值打印到终端；逗号隔开多个要打印的东西。</li>
+<li><code>"\n"</code>：反斜杠 <code>\</code> 后面的 <code>n</code> 表示“换行”；写在字符串里会变成新的一行。</li>
+<li><code>console.log</code> 打印完自己也会换一行，所以 <code>"\n快照:"</code> 会在文字前多出一个空行。</li>
+</ul>
+</article>
+
 <div id="empty" class="empty hidden">没找到。换个词试试。</div>
 </main>
 </div>
