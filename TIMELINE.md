@@ -1,0 +1,27 @@
+# 时间线 / Timeline
+
+[中文](#中文) · [English](#english)
+
+## 中文
+
+这里记几个关键节点，细节看 git 历史和每个实验的 README。项目从 2026-12-14 建仓开始：先补 JS 基础，再用 JS 做契约实验，最后进入 Rust。
+
+| 时间（+08:00） | 发生了什么 | 留下的东西 |
+|---|---|---|
+| 2026-12-14 | 建仓：愿景、README、开始 JS 基础 | [VISION.md](VISION.md)、[js_learn/](js_learn/README.md) |
+| 2026-12-18 15:15 | 进入契约实验室：用 JS 小实验找 ship 的契约 | [contract_lab/](contract_lab/README.md) |
+| 2026-12-18 16:32 | 根实验 0：状态、规则、tick；换 engine、快照、失败观察 | [note.md](contract_lab/experiments/root0/note.md) |
+| 2026-12-18 18:34 | Cordis 核心动作的最小读本：effect 登记 + dispose 清理 | [cordis-effect](contract_lab/experiments/cordis-effect/README.md) |
+| 2026-12-18 18:45 | 状态归属实验：engine 的 speed 归 engine，move 缺 engine 时停 | [state-ownership](contract_lab/experiments/state-ownership/README.md) |
+
+## English
+
+Key milestones only; details live in git history and each experiment's README. The repo started on 2026-12-14: JS basics first, then JS contract experiments, then Rust.
+
+| Time (+08:00) | Milestone | Where |
+|---|---|---|
+| 2026-12-14 | Repo created: vision, README, JS basics | [VISION.md](VISION.md), [js_learn/](js_learn/README.md) |
+| 2026-12-18 15:15 | Contract lab started | [contract_lab/](contract_lab/README.md) |
+| 2026-12-18 16:32 | Root experiment 0: state, rules, tick, engine swap, snapshot, failure | [note.md](contract_lab/experiments/root0/note.md) |
+| 2026-12-18 18:34 | Smallest Cordis primer: effect + dispose | [cordis-effect](contract_lab/experiments/cordis-effect/README.md) |
+| 2026-12-18 18:45 | State ownership experiment | [state-ownership](contract_lab/experiments/state-ownership/README.md) |
