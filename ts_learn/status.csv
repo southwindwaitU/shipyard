@@ -1,0 +1,3 @@
+﻿file,status,verified_at,concepts,note
+programs/部件插槽/任务书.md,todo,2026-12-18,"第 13 关：部件插槽","任务书；待交付 ship.ts、main.ts"
+summary,level,2026-12-18,"已掌握：JS 基础（见 ../js_learn/status.csv）、TypeScript 类型标注","续接：第 13 关 部件插槽（programs/部件插槽/）"

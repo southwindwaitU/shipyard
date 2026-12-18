@@ -1,4 +1,4 @@
-# js/ · 前置知识
+# js_learn/ · 前置知识
 
 [中文](#中文) · [English](#english)
 
