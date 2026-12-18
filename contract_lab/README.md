@@ -6,6 +6,8 @@
 
 为了探索 ship 的**状态、规则和 tick** 需要什么契约，这里放小的 JS 实验。
 
+范围是引擎（部件）的可插拔：部件能装、拆、替换；世界状态 `world` 是宿主保存的普通数据，不随部件卸载回退。
+
 - 根下：[`dictionary.html`](dictionary.html)（活页字典）
 - `experiments/`：实验
 - 代码保持原样，不整理成最佳实践
@@ -15,6 +17,8 @@
 ## English
 
 To explore what contracts ship's **state, rules and tick** need, this folder holds small JS experiments.
+
+Scope: pluggable engine parts — parts can be installed, removed and replaced; the world state `world` is ordinary host-owned data and is not rolled back when a part is unloaded.
 
 - Root: [`dictionary.html`](dictionary.html) (living dictionary)
 - `experiments/`: experiments
