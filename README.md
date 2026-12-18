@@ -10,6 +10,7 @@
 
 - 愿景：[VISION.md](VISION.md)
 - 前置知识：[js/](js/README.md)
+- DSH 源码参照：[reference/dsh/](reference/dsh/README.md)
 
 [English](#english)
 
@@ -21,6 +22,7 @@
 
 - Vision: [VISION.md](VISION.md)
 - Prerequisites: [js/](js/README.md)
+- DSH source reference: [reference/dsh/](reference/dsh/README.md)
 
 [中文](#中文)
 
