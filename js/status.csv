@@ -13,4 +13,6 @@ programs/慢速报数.html,pass,2026-12-16,"setTimeout、Promise、async/await�
 programs/待办清单.html,pass,2026-12-17,"DOM、querySelector、click、createElement/append、remove、trim",通过验收（添加/空白/删除指定项/刷新清空）
 programs/角色卡3.0/character.mjs,pass,2026-12-17,"ES 模块、export 类","被 main.mjs 导入，随对局验收"
 programs/角色卡3.0/main.mjs,pass,2026-12-17,"ES 模块、import、console.log","node main.mjs 输出完整对局，勇者赢了"
-summary,level,2026-12-17,"已掌握：变量、输入输出、条件、循环、数组、函数、对象、闭包、类与 this、异步与 Promise、DOM 与事件、模块 export/import、格式化、校验","续接：读 DSH 源码（TypeScript）"
+programs/角色卡4.0/character.ts,pass,2026-12-18,"TypeScript、类字段类型、参数与返回值类型","export class Character，字段/参数/返回值标注齐全"
+programs/角色卡4.0/main.ts,pass,2026-12-18,"TypeScript、类型标注、.ts 导入","node main.ts 输出完整对局，勇者赢了"
+summary,level,2026-12-18,"已掌握：变量、输入输出、条件、循环、数组、函数、对象、闭包、类与 this、异步与 Promise、DOM 与事件、模块 export/import、TypeScript 类型标注、格式化、校验","续接：读 DSH 源码（TypeScript）"
