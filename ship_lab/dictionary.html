@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ship 契约字典（草案）</title>
+<style>
+:root{--bg:#f3f5f1;--paper:#fff;--ink:#1d2a24;--muted:#647067;--line:#dbe2d8;--accent:#0f766e;--accent-soft:#e6f2ef;--code:#11201b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 10% 0,#edf4ef 0,transparent 42%),var(--bg);color:var(--ink);font:16px/1.8 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(243,245,241,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:16px 28px}
+h1{margin:0;font-size:22px;letter-spacing:.4px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ver{font-size:11px;font-weight:600;letter-spacing:1px;background:var(--accent-soft);color:var(--accent);border:1px solid #b8d9d2;border-radius:999px;padding:2px 9px}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+#q{width:100%;max-width:600px;margin-top:12px;padding:10px 14px;border:1px solid #c9d4c9;border-radius:10px;background:#fff;font-size:15px}
+#q:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #cde8e2}
+#count{font-size:12px;color:var(--muted);margin-left:10px}
+.wrap{display:grid;grid-template-columns:190px minmax(0,880px);gap:36px;max-width:1190px;margin:0 auto;padding:24px 28px}
+nav{position:sticky;top:142px;align-self:start;font-size:13px;line-height:2}
+nav .grp{font-size:11px;letter-spacing:2px;color:#8b978d;margin-bottom:6px}
+nav a{display:block;color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--accent)}
+main{min-width:0}
+.note{background:#fffaf0;border:1px solid #eedcbb;border-left:4px solid #d99a2b;border-radius:8px;padding:10px 14px;font-size:14px;color:#6b552c;margin:6px 0 8px}
+h2{margin:36px 0 12px;font-size:13px;letter-spacing:2px;color:#849187;border-bottom:1px solid var(--line);padding-bottom:7px}
+.entry{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:12px 0;box-shadow:0 1px 2px rgba(22,48,35,.04)}
+.entry h3{margin:0 0 4px;font-size:18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.aka{font-size:11px;color:#93a095;font-weight:400;letter-spacing:.4px}
+.badge{font-size:10px;font-weight:600;letter-spacing:.5px;border-radius:999px;padding:2px 8px;border:1px solid}
+.draft{color:#8a5a0f;background:#fff6e4;border-color:#ead2a4}
+.cordis{color:#2563eb;background:#eff5ff;border-color:#c5d8f8}
+.tool{color:#6b7280;background:#f4f5f4;border-color:#d8ddd8}
+.entry p{margin:9px 0}
+.entry ul{margin:8px 0;padding-left:22px}
+.entry li{margin:3px 0}
+code{background:#eef3ee;padding:1px 5px;border-radius:4px;font:.88em/1.5 Consolas,"Cascadia Code",monospace}
+pre{background:var(--code);color:#e8efe9;padding:12px 15px;border-radius:9px;overflow:auto;margin:10px 0;font-size:13px;line-height:1.65}
+pre code{background:none;padding:0;color:inherit;font-size:13px}
+.pit{border-left:3px solid #d97706;background:#fff8ea;padding:8px 12px;border-radius:0 7px 7px 0;font-size:14px;margin:10px 0 2px;color:#5e4a24}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+.hidden{display:none}
+footer{color:#93a095;font-size:12px;text-align:center;padding:44px 0 28px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr;padding:16px}nav{display:none}header{padding:14px 16px}}
+</style>
+</head>
+<body>
+<header>
+<h1>ship 契约字典 <span class="ver">草案 v0</span></h1>
+<div class="sub">契约实验室的活页字典 · 先当假设，做完实验再改 · 不是 JS 语法字典</div>
+<input id="q" type="search" placeholder="搜：tick / 快照 / 回滚 / Fiber / effect …" autocomplete="off"><span id="count"></span>
+</header>
+<div class="wrap">
+<nav>
+<div class="grp">目录</div>
+<a href="#cat-root">根</a>
+<a href="#cat-contract">契约与时间</a>
+<a href="#cat-cordis">Cordis 参照</a>
+<a href="#cat-tools">小工具</a>
+</nav>
+<main id="entries">
+<div class="note"><b>先读：</b>这里全是 <b>草案</b>，不是最终结论。每做完一个实验，回来改定义。<br>Cordis 条目先按 DSH 里 Cordis 的 README 记，等读到它的源码再校准。</div>
+
+<section class="cat" id="cat-root">
+<h2>根</h2>
+
+<article class="entry"><h3>根 root <span class="badge draft">草案</span><span class="aka">根 基础 最小 第一性</span></h3>
+<p><b>根</b> = 不能再少、别的东西都从它长出来的那个东西。不是文件夹，也不是某个类。</p>
+<p>目前对 ship 的根假设：<b>状态 + 规则 + 时间步（tick）</b>。先把它当假设，用实验验证。</p>
+<p>判断一句话：拿掉它，别的概念就说不清；有了它，别的概念能往上长。</p>
+</article>
+
+<article class="entry"><h3>状态 state <span class="badge draft">草案</span><span class="aka">状态 state world 数据 纯数据 序列化</span></h3>
+<p>船此刻长什么样，用一份纯数据记下来。能被 <code>JSON.stringify</code> 存成字符串是最低要求。</p>
+<pre><code>let world = {
+  tick: 0,     // 已经走了几帧
+  x: 0,        // 船的位置
+  speed: 0     // 当前速度
+};</code></pre>
+<ul>
+<li><code>tick</code>：帧计数，现在是 0</li>
+<li><code>x</code>：位置，现在是 0</li>
+<li><code>speed</code>：速度，现在是 0</li>
+</ul>
+<p>“状态”只回答<b>是什么</b>；“规则”回答<b>怎么变</b>。别把这两样混在一起。</p>
+</article>
+
+<article class="entry"><h3>规则 rule <span class="badge draft">草案</span><span class="aka">规则 rule 函数 行为 系统 system</span></h3>
+<p>一条规则就是「拿到状态，把它改成下一步」的代码；现在先用普通函数。</p>
+<pre><code>function engine(world) {
+  world.speed = 5;        // 这台引擎让速度变成 5
+}
+
+function move(world) {
+  world.x += world.speed; // 新 x = 旧 x + speed
+  world.tick += 1;        // 过了一帧，tick 加 1
+}</code></pre>
+<p>两个函数的参数 <code>world</code> 都是要改的那份状态；直接改它身上字段的写法叫“原地修改”。这样好不好、要不要让规则返回新状态，留给实验判断。</p>
+</article>
+
+<article class="entry"><h3>tick 时间步 <span class="badge draft">草案</span><span class="aka">tick step 帧 时间步 一帧 顺序</span></h3>
+<p><b>tick</b>（一帧）= 按事先说好的顺序跑一遍规则，把状态从这一帧推到下一帧。<code>step</code> 是一次 tick 的常用名字。</p>
+<pre><code>function step(world) {
+  engine(world); // 第 1 步：先定速度（engine 见“规则”那条）
+  move(world);   // 第 2 步：再移动，tick 加 1
+}
+
+step(world);     // 走 1 帧
+step(world);     // 再走 1 帧</code></pre>
+<p>顺序很重要：同样的规则，先 <code>engine</code> 还是先 <code>move</code>，结果可能不一样。所以“顺序”本身也得写进契约。</p>
+</article>
+
+<article class="entry"><h3>世界 world <span class="badge draft">草案</span><span class="aka">世界 world 整份状态 数据 代码</span></h3>
+<p><b>世界</b>就是程序此刻拿着的<b>整份状态</b>。所有部件要记住的东西都放在里面，宿主把它传进来、传出去。</p>
+<p>规则是代码，世界是数据：代码可以被换掉，数据要留下来、能存、能恢复。</p>
+<p class="pit">坑：如果规则把状态藏在函数外面的变量里（比如 <code>let speed = 0</code> 写在函数外），换规则或存快照时就会丢、对不上——那是藏在“记忆”里，不在世界里。</p>
+</article>
+</section>
+
+<section class="cat" id="cat-contract">
+<h2>契约与时间</h2>
+
+<article class="entry"><h3>部件 part <span class="badge draft">草案</span><span class="aka">部件 part 插件 plugin 可替换 板 模块</span></h3>
+<p>部件 = 船上可替换的一块。现在先假设它由三样东西组成：</p>
+<ul>
+<li><b>身份</b>：名字、版本（例：名字 <code>"engine"</code>，版本 <code>1</code>）</li>
+<li><b>规则</b>：它要做的事（代码）</li>
+<li><b>状态</b>：它在 <code>world</code> 里那一小块数据（例：<code>world.engine</code>）</li>
+</ul>
+<p>这只是假设；根实验里先用最轻的写法，别急着写 <code>class</code>。</p>
+</article>
+
+<article class="entry"><h3>宿主 host <span class="badge draft">草案</span><span class="aka">宿主 host 引擎 核心 runtime</span></h3>
+<p><b>宿主</b>是跑规则的那段核心代码：它拿着 <code>world</code>，决定规则按什么顺序跑，负责装/拆部件、存/恢复快照。</p>
+<p>到了 Rust 阶段，“宿主” = 引擎本体；部件 = 被它装进来的模块。宿主负责让部件出事时不把整条船拖坏。</p>
+</article>
+
+<article class="entry"><h3>契约 contract <span class="badge draft">草案</span><span class="aka">契约 contract 约定 规矩 接口</span></h3>
+<p>契约是两边先说好的规矩：<b>部件必须提供什么、宿主保证什么、失败时发生什么</b>。不是注释，最好能写成测试。</p>
+<ul>
+<li><b>数据</b>：部件清单、状态格式、快照格式</li>
+<li><b>行为</b>：装 / 拆 / tick 的调用顺序，失败回滚规则</li>
+<li><b>交互</b>：AI 或玩家能调用的命令和返回值</li>
+</ul>
+<p>现在的任务不是定死契约，而是用 JS 实验把这三层试出来。</p>
+</article>
+
+<article class="entry"><h3>清单 manifest <span class="badge draft">草案</span><span class="aka">清单 manifest 配置 版本 图纸</span></h3>
+<p><b>清单</b>是“这艘船由哪些部件、各是什么版本、带什么参数”的说明。它描述配置，不描述状态。</p>
+<pre><code>let manifest = {
+  parts: [
+    { name: "engine", version: 1 }, // 引擎，第 1 版
+    { name: "move",   version: 1 }  // 移动规则，第 1 版
+  ]
+};</code></pre>
+<ul>
+<li><code>parts</code>：一个数组（用方括号），列着装上的部件</li>
+<li><code>name</code>：部件名字，字符串</li>
+<li><code>version</code>：版本号，现在先用数字，以后可能改成内容哈希</li>
+</ul>
+<p>要重建同一艘船，光有状态不够：还得知道是哪套规则（清单）；光有清单也不够：还得有那一刻的状态（快照）。</p>
+</article>
+
+<article class="entry"><h3>版本 version <span class="badge draft">草案</span><span class="aka">版本 version 第几版 身份 状态格式</span></h3>
+<p>部件和状态的“哪一版”。现在先用整数，例：<code>{ name: "engine", version: 2 }</code> 里 <code>version</code> 的值是 2。</p>
+<p>版本不只是编号：以后要能拿它找到“当时那份代码/规则”，并且知道它对应的状态长什么样。否则旧快照打不开。</p>
+</article>
+
+<article class="entry"><h3>快照 snapshot <span class="badge draft">草案</span><span class="aka">快照 snapshot 存档 JSON 保存 恢复</span></h3>
+<p><b>快照</b> = 某一刻状态的保存件。现在用 JSON 做：</p>
+<pre><code>let text = JSON.stringify(world); // 世界 → JSON 字符串
+let copy = JSON.parse(text);      // JSON 字符串 → 一份新对象
+copy.x = 999;                     // 改副本
+// world.x 还是原来的值：副本和本体不是同一个对象</code></pre>
+<p><code>JSON.stringify(world)</code>：把世界变成字符串，能写进文件；<code>JSON.parse(text)</code>：把字符串变回对象。</p>
+<p class="pit">坑：JSON 存不了函数。世界只放数据，规则放别处；这也是“状态”和“规则”要分开的一个理由。</p>
+</article>
+
+<article class="entry"><h3>确定性 determinism <span class="badge draft">草案</span><span class="aka">确定性 determinism 重放 replay 随机 时间 种子</span></h3>
+<p>同样的<b>初始状态 + 输入 + 规则版本 + 顺序</b>，每次 tick 都得到同样的下一状态，这叫确定性。</p>
+<p>如果规则里直接调用 <code>Math.random()</code> 或 <code>Date.now()</code>，结果每次不同，就没法可靠回放或重建。以后随机数和时间要由宿主给（种子 / 时钟），规则不自己去拿。</p>
+</article>
+
+<article class="entry"><h3>事务 transaction <span class="badge draft">草案</span><span class="aka">事务 transaction 原子 全有或全无 安装多个</span></h3>
+<p><b>事务</b>：把一组改动当成一个整体——要么全成功，要么回到开始前，不能停在改了一半的中间状态。</p>
+<pre><code>let before = JSON.parse(JSON.stringify(world)); // 先存一份底
+
+try {
+  install(C);   // 装第 1 块
+  install(D);   // 假设这里抛错
+  install(E);   // 不会执行到
+} catch (e) {
+  world = before; // 回到开始前
+  throw e;        // 错误不能吞掉，继续往外抛
+}</code></pre>
+<p>这是思路示意：真正的回滚还要考虑“已经产生的副作用怎么清”（见“回滚”）。<code>try / catch</code> 的写法见“小工具”。</p>
+</article>
+
+<article class="entry"><h3>回滚 rollback <span class="badge draft">草案</span><span class="aka">回滚 rollback 撤销 退回 补偿 失败</span></h3>
+<p><b>回滚</b>就是失败后退回上一个好的状态。它有两半：</p>
+<ul>
+<li><b>状态</b>：把 <code>world</code> 恢复成操作前的快照</li>
+<li><b>副作用</b>：把已经登记的外部影响撤掉（比如事件监听、定时器、服务注册）；Cordis 把这叫 effect 的清理</li>
+</ul>
+<p class="pit">坑：只把变量改回去，不代表真的回滚了——文件、网络请求、定时器这些“外面的东西”也得有人负责收尾。</p>
+</article>
+</section>
+
+<section class="cat" id="cat-cordis">
+<h2>Cordis 参照</h2>
+
+<article class="entry"><h3>Context 上下文 <span class="badge cordis">Cordis</span><span class="aka">Context 上下文 ctx 容器 作用域</span></h3>
+<p>先按 DSH 的 Cordis 理解：<b>上下文</b>是插件和服务待的作用域 / 容器。根上下文通常这样建：</p>
+<pre><code>import { Context } from "cordis";
+
+const ctx = new Context(); // 根上下文：装着服务和插件的容器</code></pre>
+<p><code>new Context()</code> 创建根上下文；<code>ctx</code> 是之后用来装插件、登记效果的那个对象。</p>
+<p class="pit">注意：这是 Cordis 的“作用域”，不是 ship 的 <code>world</code> 状态。前者管“谁负责什么”，后者管“世界是什么样”。</p>
+</article>
+
+<article class="entry"><h3>Service 服务 <span class="badge cordis">Cordis</span><span class="aka">Service 服务 provide 能力 注入</span></h3>
+<p>挂在 Context 上的能力，别的插件可以依赖它（例子：日志、配置、计数器）。在 Cordis 里，服务随所属的 Fiber 一起注册、一起移除。</p>
+<p>它和 ship 的“部件”不是一回事：ship 部件负责改 <code>world</code>；Cordis 服务更多是被调用的能力。</p>
+</article>
+
+<article class="entry"><h3>Plugin 插件 <span class="badge cordis">Cordis</span><span class="aka">Plugin 插件 ctx.plugin 安装</span></h3>
+<p>Cordis 里一段安装逻辑：用 <code>ctx.plugin(插件)</code> 启动，装好后得到一个 <code>Fiber</code>。</p>
+<pre><code>const greeter = (ctx) =&gt; {
+  ctx.on("app/ready", () =&gt; console.log("ready"));
+};
+
+await ctx.plugin(greeter); // 装插件，拿到它的 Fiber</code></pre>
+<p>这里 <code>ctx</code> 是插件拿到的上下文；<code>ctx.on(...)</code> 登记一个监听（一个 effect）；<code>await</code> 等它装完。</p>
+</article>
+
+<article class="entry"><h3>Fiber 纤维 <span class="badge cordis">Cordis</span><span class="aka">Fiber 纤维 生命周期 插件实例</span></h3>
+<p>一次插件安装的“命” / 生命周期句柄。Cordis 里 <code>ctx.plugin(...)</code> 返回它；插件产生的效果都归这个 Fiber 管。</p>
+<p>卸载不是“把函数从内存删掉”这么简单：是让这个 Fiber 把它名下的效果清理掉。<code>fiber.dispose()</code> 触发卸载。</p>
+</article>
+
+<article class="entry"><h3>Effect 副作用 <span class="badge cordis">Cordis</span><span class="aka">Effect 副作用 效果 清理 登记 disposer</span></h3>
+<p>插件装上之后“做了的事”里，需要以后撤销的那些：监听事件、注册服务、开定时器、占资源……Cordis 把它们归到所属 Fiber 上。</p>
+<p>正因为都登记了，卸载时宿主才知道要清哪些；失败时也能只清这一部分。</p>
+</article>
+
+<article class="entry"><h3>dispose 清理 / 卸载 <span class="badge cordis">Cordis</span><span class="aka">dispose 卸载 清理 销毁 fiber.dispose</span></h3>
+<p><code>await fiber.dispose()</code>：卸载这个 Fiber，把它登记的 effect 清掉。Cordis README 的例子最后用 <code>await root.fiber.dispose()</code> 收尾。</p>
+<p>对应到 ship：拆一块板不能只从数组里删名字，还得让它产生的东西都退场。</p>
+</article>
+
+<article class="entry"><h3>inject 依赖 <span class="badge cordis">Cordis</span><span class="aka">inject 依赖 注入 服务 缺失 顺序</span></h3>
+<p>插件声明“我需要哪些服务”。比如 Cordis README 里给插件加 <code>inject: ['counter']</code>，表示得先有 <code>counter</code> 服务才启动它。</p>
+<p>对应到 ship 要回答的问题：部件之间的依赖谁声明、谁等谁、依赖被拆时谁先退。</p>
+</article>
+</section>
+
+<section class="cat" id="cat-tools">
+<h2>小工具</h2>
+
+<article class="entry"><h3>throw 与 try / catch <span class="badge tool">本次会用到</span><span class="aka">throw try catch 抛错 捕获 错误 失败</span></h3>
+<pre><code>try {
+  throw new Error("坏了"); // 把错误扔出去
+  console.log("不会执行");  // throw 之后立刻跳出 try
+} catch (e) {
+  console.log("接住了:", e.message); // e 是抛出来的 Error
+}</code></pre>
+<p><code>try { ... }</code>：把可能出错的代码放里面。<code>throw</code>：把错误扔出去。<code>catch (e)</code>：接住它，<code>e</code> 就是抛出来的错误对象；<code>e.message</code> 是说明文字。</p>
+<p class="pit">坑：catch 里别把错误吞掉；要么处理，要么 <code>throw e</code> 再扔出去。“事务失败要回滚，也要把错误继续抛出”。</p>
+</article>
+</section>
+
+<div id="empty" class="empty hidden">没找到。换个词，或者把想问的整句话打进来试试。</div>
+</main>
+</div>
+<footer>ship 契约字典 · 草案 v0 · 活页，随实验改 · 缺词就说</footer>
+<script>
+const q = document.getElementById("q");
+const entries = Array.from(document.querySelectorAll(".entry"));
+const cats = Array.from(document.querySelectorAll(".cat"));
+const count = document.getElementById("count");
+const empty = document.getElementById("empty");
+function run() {
+  const terms = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = 0;
+  entries.forEach(function (el) {
+    const text = el.textContent.toLowerCase();
+    const ok = terms.every(function (w) { return text.indexOf(w) !== -1; });
+    el.classList.toggle("hidden", !ok);
+    if (ok) shown++;
+  });
+  cats.forEach(function (c) {
+    const any = c.querySelectorAll(".entry:not(.hidden)").length > 0;
+    c.classList.toggle("hidden", !any);
+  });
+  empty.classList.toggle("hidden", shown !== 0 || terms.length === 0);
+  count.textContent = terms.length ? "命中 " + shown + " 条" : "";
+}
+q.addEventListener("input", run);
+document.addEventListener("keydown", function (e) {
+  if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+  if (e.key === "Escape") { q.value = ""; run(); q.blur(); }
+});
+</script>
+</body>
+</html>
