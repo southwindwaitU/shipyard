@@ -122,6 +122,22 @@ console.log("JSON:", snapshot) // 多个值用逗号隔开，打印时用空格�
 </ul>
 </article>
 
+<article class="entry"><h3>setInterval 与 clearInterval<span class="aka">setInterval clearInterval 定时器 重复 间隔 毫秒 编号 timer id</span></h3>
+<pre><code>const timer = setInterval(() =&gt; {
+  console.log("tick")
+}, 200)
+
+clearInterval(timer) // 停掉上面那个定时器</code></pre>
+<ul>
+<li><code>setInterval(要执行的函数, 毫秒数)</code>：每隔这么多毫秒，重复调用一次前面的函数。</li>
+<li>第 1 个参数是<b>函数本身</b>（例：<code>() =&gt; { console.log("tick") }</code>），不是调用结果；写成 <code>setInterval(console.log("tick"), 200)</code> 会立刻打印一次，再把 <code>undefined</code> 当函数传进去。</li>
+<li>第 2 个参数 <code>200</code>：间隔毫秒数；200 毫秒 = 0.2 秒。</li>
+<li>返回值是一个编号（timer id），存进变量 <code>timer</code>；后面用它来取消。</li>
+<li><code>clearInterval(timer)</code>：取消这个定时器，之后不再调用那个函数；参数就是 <code>setInterval</code> 返回的编号。</li>
+</ul>
+<p>在 <code>ctx.effect</code> 的例子里的用法：装上时 <code>setInterval</code> 开始重复打印 <code>tick</code>；清理函数里 <code>clearInterval(timer)</code> 把它停掉。</p>
+</article>
+
 <div id="empty" class="empty hidden">没找到。换个词试试。</div>
 </main>
 </div>
