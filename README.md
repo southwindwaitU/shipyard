@@ -10,8 +10,6 @@
 
 - 愿景：[VISION.md](VISION.md)
 - JS 基础：[js_learn/](js_learn/README.md)
-- TypeScript 实战：[ts_learn/](ts_learn/README.md)
-- DSH 源码参照：[reference/dsh/](reference/dsh/README.md)
 
 [English](#english)
 
@@ -23,8 +21,6 @@
 
 - Vision: [VISION.md](VISION.md)
 - JS basics: [js_learn/](js_learn/README.md)
-- TypeScript in practice: [ts_learn/](ts_learn/README.md)
-- DSH source reference: [reference/dsh/](reference/dsh/README.md)
 
 [中文](#中文)
 
