@@ -48,7 +48,7 @@ footer{color:#93a095;font-size:12px;text-align:center;padding:44px 0 28px}
 <body>
 <header>
 <h1>ship 契约字典 <span class="ver">草案 v0</span></h1>
-<div class="sub">契约实验室的活页字典 · 先当假设，做完实验再改 · 不是 JS 语法字典</div>
+<div class="sub">契约实验室的活页字典 · 先当假设，做完实验再改</div>
 <input id="q" type="search" placeholder="搜：tick / 快照 / 回滚 / Fiber / effect …" autocomplete="off"><span id="count"></span>
 </header>
 <div class="wrap">
@@ -60,13 +60,13 @@ footer{color:#93a095;font-size:12px;text-align:center;padding:44px 0 28px}
 <a href="#cat-tools">小工具</a>
 </nav>
 <main id="entries">
-<div class="note"><b>先读：</b>这里全是 <b>草案</b>，不是最终结论。每做完一个实验，回来改定义。<br>Cordis 条目先按 DSH 里 Cordis 的 README 记，等读到它的源码再校准。</div>
+<div class="note"><b>先读：</b>这些都是 <b>草案</b>，会随实验修改。<br>Cordis 条目先按 DSH 里 Cordis 的 README 记，等读到它的源码再校准。</div>
 
 <section class="cat" id="cat-root">
 <h2>根</h2>
 
 <article class="entry"><h3>根 root <span class="badge draft">草案</span><span class="aka">根 基础 最小 第一性</span></h3>
-<p><b>根</b> = 不能再少、别的东西都从它长出来的那个东西。不是文件夹，也不是某个类。</p>
+<p><b>根</b> = 不能再少、别的东西都从它长出来的那个东西。</p>
 <p>目前对 ship 的根假设：<b>状态 + 规则 + 时间步（tick）</b>。先把它当假设，用实验验证。</p>
 <p>判断一句话：拿掉它，别的概念就说不清；有了它，别的概念能往上长。</p>
 </article>
@@ -83,7 +83,7 @@ footer{color:#93a095;font-size:12px;text-align:center;padding:44px 0 28px}
 <li><code>x</code>：位置，现在是 0</li>
 <li><code>speed</code>：速度，现在是 0</li>
 </ul>
-<p>“状态”只回答<b>是什么</b>；“规则”回答<b>怎么变</b>。别把这两样混在一起。</p>
+<p>“状态”只回答<b>是什么</b>；“规则”回答<b>怎么变</b>。</p>
 </article>
 
 <article class="entry"><h3>规则 rule <span class="badge draft">草案</span><span class="aka">规则 rule 函数 行为 系统 system</span></h3>
@@ -128,7 +128,7 @@ step(world);     // 再走 1 帧</code></pre>
 <li><b>规则</b>：它要做的事（代码）</li>
 <li><b>状态</b>：它在 <code>world</code> 里那一小块数据（例：<code>world.engine</code>）</li>
 </ul>
-<p>这只是假设；根实验里先用最轻的写法，别急着写 <code>class</code>。</p>
+<p>这只是假设；根实验里先用最轻的写法验证。</p>
 </article>
 
 <article class="entry"><h3>宿主 host <span class="badge draft">草案</span><span class="aka">宿主 host 引擎 核心 runtime</span></h3>
@@ -137,13 +137,13 @@ step(world);     // 再走 1 帧</code></pre>
 </article>
 
 <article class="entry"><h3>契约 contract <span class="badge draft">草案</span><span class="aka">契约 contract 约定 规矩 接口</span></h3>
-<p>契约是两边先说好的规矩：<b>部件必须提供什么、宿主保证什么、失败时发生什么</b>。不是注释，最好能写成测试。</p>
+<p>契约是两边先说好的规矩：<b>部件必须提供什么、宿主保证什么、失败时发生什么</b>。最好能写成测试。</p>
 <ul>
 <li><b>数据</b>：部件清单、状态格式、快照格式</li>
 <li><b>行为</b>：装 / 拆 / tick 的调用顺序，失败回滚规则</li>
 <li><b>交互</b>：AI 或玩家能调用的命令和返回值</li>
 </ul>
-<p>现在的任务不是定死契约，而是用 JS 实验把这三层试出来。</p>
+<p>现在的任务是用 JS 实验把这三层试出来。</p>
 </article>
 
 <article class="entry"><h3>清单 manifest <span class="badge draft">草案</span><span class="aka">清单 manifest 配置 版本 图纸</span></h3>
@@ -159,12 +159,12 @@ step(world);     // 再走 1 帧</code></pre>
 <li><code>name</code>：部件名字，字符串</li>
 <li><code>version</code>：版本号，现在先用数字，以后可能改成内容哈希</li>
 </ul>
-<p>要重建同一艘船，光有状态不够：还得知道是哪套规则（清单）；光有清单也不够：还得有那一刻的状态（快照）。</p>
+<p>要重建同一艘船，需要那一刻的状态（快照）和规则清单（清单）。</p>
 </article>
 
 <article class="entry"><h3>版本 version <span class="badge draft">草案</span><span class="aka">版本 version 第几版 身份 状态格式</span></h3>
 <p>部件和状态的“哪一版”。现在先用整数，例：<code>{ name: "engine", version: 2 }</code> 里 <code>version</code> 的值是 2。</p>
-<p>版本不只是编号：以后要能拿它找到“当时那份代码/规则”，并且知道它对应的状态长什么样。否则旧快照打不开。</p>
+<p>版本还要能拿它找到“当时那份代码/规则”，并且知道它对应的状态长什么样。否则旧快照打不开。</p>
 </article>
 
 <article class="entry"><h3>快照 snapshot <span class="badge draft">草案</span><span class="aka">快照 snapshot 存档 JSON 保存 恢复</span></h3>
@@ -172,7 +172,7 @@ step(world);     // 再走 1 帧</code></pre>
 <pre><code>let text = JSON.stringify(world); // 世界 → JSON 字符串
 let copy = JSON.parse(text);      // JSON 字符串 → 一份新对象
 copy.x = 999;                     // 改副本
-// world.x 还是原来的值：副本和本体不是同一个对象</code></pre>
+// 改副本不会改 world：world.x 还是原来的值</code></pre>
 <p><code>JSON.stringify(world)</code>：把世界变成字符串，能写进文件；<code>JSON.parse(text)</code>：把字符串变回对象。</p>
 <p class="pit">坑：JSON 存不了函数。世界只放数据，规则放别处；这也是“状态”和“规则”要分开的一个理由。</p>
 </article>
@@ -216,12 +216,12 @@ try {
 
 const ctx = new Context(); // 根上下文：装着服务和插件的容器</code></pre>
 <p><code>new Context()</code> 创建根上下文；<code>ctx</code> 是之后用来装插件、登记效果的那个对象。</p>
-<p class="pit">注意：这是 Cordis 的“作用域”，不是 ship 的 <code>world</code> 状态。前者管“谁负责什么”，后者管“世界是什么样”。</p>
+<p class="pit">Context 和 ship 的 <code>world</code> 分工不同：Context 管“谁负责什么”，world 管“世界是什么样”。</p>
 </article>
 
 <article class="entry"><h3>Service 服务 <span class="badge cordis">Cordis</span><span class="aka">Service 服务 provide 能力 注入</span></h3>
 <p>挂在 Context 上的能力，别的插件可以依赖它（例子：日志、配置、计数器）。在 Cordis 里，服务随所属的 Fiber 一起注册、一起移除。</p>
-<p>它和 ship 的“部件”不是一回事：ship 部件负责改 <code>world</code>；Cordis 服务更多是被调用的能力。</p>
+<p>它和 ship 的部件分工不同：ship 部件负责改 <code>world</code>；Cordis 服务是被调用的能力。</p>
 </article>
 
 <article class="entry"><h3>Plugin 插件 <span class="badge cordis">Cordis</span><span class="aka">Plugin 插件 ctx.plugin 安装</span></h3>
@@ -236,7 +236,7 @@ await ctx.plugin(greeter); // 装插件，拿到它的 Fiber</code></pre>
 
 <article class="entry"><h3>Fiber 纤维 <span class="badge cordis">Cordis</span><span class="aka">Fiber 纤维 生命周期 插件实例</span></h3>
 <p>一次插件安装的“命” / 生命周期句柄。Cordis 里 <code>ctx.plugin(...)</code> 返回它；插件产生的效果都归这个 Fiber 管。</p>
-<p>卸载不是“把函数从内存删掉”这么简单：是让这个 Fiber 把它名下的效果清理掉。<code>fiber.dispose()</code> 触发卸载。</p>
+<p>卸载就是让这个 Fiber 把它名下的效果清理掉；<code>fiber.dispose()</code> 触发卸载。</p>
 </article>
 
 <article class="entry"><h3>Effect 副作用 <span class="badge cordis">Cordis</span><span class="aka">Effect 副作用 效果 清理 登记 disposer</span></h3>
@@ -246,7 +246,7 @@ await ctx.plugin(greeter); // 装插件，拿到它的 Fiber</code></pre>
 
 <article class="entry"><h3>dispose 清理 / 卸载 <span class="badge cordis">Cordis</span><span class="aka">dispose 卸载 清理 销毁 fiber.dispose</span></h3>
 <p><code>await fiber.dispose()</code>：卸载这个 Fiber，把它登记的 effect 清掉。Cordis README 的例子最后用 <code>await root.fiber.dispose()</code> 收尾。</p>
-<p>对应到 ship：拆一块板不能只从数组里删名字，还得让它产生的东西都退场。</p>
+<p>对应到 ship：拆一块板时，除了从数组里删名字，还要让它产生的东西都退场。</p>
 </article>
 
 <article class="entry"><h3>inject 依赖 <span class="badge cordis">Cordis</span><span class="aka">inject 依赖 注入 服务 缺失 顺序</span></h3>
@@ -266,7 +266,7 @@ await ctx.plugin(greeter); // 装插件，拿到它的 Fiber</code></pre>
   console.log("接住了:", e.message); // e 是抛出来的 Error
 }</code></pre>
 <p><code>try { ... }</code>：把可能出错的代码放里面。<code>throw</code>：把错误扔出去。<code>catch (e)</code>：接住它，<code>e</code> 就是抛出来的错误对象；<code>e.message</code> 是说明文字。</p>
-<p class="pit">坑：catch 里别把错误吞掉；要么处理，要么 <code>throw e</code> 再扔出去。“事务失败要回滚，也要把错误继续抛出”。</p>
+<p class="pit">坑：catch 里要么处理错误，要么 <code>throw e</code> 再扔出去；“事务失败要回滚，也要把错误继续抛出”。</p>
 </article>
 </section>
 

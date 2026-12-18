@@ -10,7 +10,7 @@
 
 - 愿景：[VISION.md](VISION.md)
 - JS 基础：[js_learn/](js_learn/README.md)
-- 契约实验室：[ship_lab/](ship_lab/README.md)
+- 契约实验室：[contract_lab/](contract_lab/README.md)
 
 [English](#english)
 
@@ -22,7 +22,7 @@
 
 - Vision: [VISION.md](VISION.md)
 - JS basics: [js_learn/](js_learn/README.md)
-- Contract lab: [ship_lab/](ship_lab/README.md)
+- Contract lab: [contract_lab/](contract_lab/README.md)
 
 [中文](#中文)
 
