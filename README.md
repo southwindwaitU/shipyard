@@ -9,7 +9,8 @@
 **ship** —— 以 time–space composability 为核心的自研游戏引擎。船还没造，先攒知识。
 
 - 愿景：[VISION.md](VISION.md)
-- 前置知识：[js/](js/README.md)
+- JS 基础：[js_learn/](js_learn/README.md)
+- TypeScript 实战：[ts_learn/](ts_learn/README.md)
 - DSH 源码参照：[reference/dsh/](reference/dsh/README.md)
 
 [English](#english)
@@ -21,7 +22,8 @@
 **ship** is a homegrown game engine built around **time–space composability**. Knowledge first; the engine comes later.
 
 - Vision: [VISION.md](VISION.md)
-- Prerequisites: [js/](js/README.md)
+- JS basics: [js_learn/](js_learn/README.md)
+- TypeScript in practice: [ts_learn/](ts_learn/README.md)
 - DSH source reference: [reference/dsh/](reference/dsh/README.md)
 
 [中文](#中文)
