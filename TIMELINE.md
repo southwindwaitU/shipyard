@@ -13,6 +13,7 @@
 | 2026-12-18 16:32 | 根实验 0：状态、规则、tick；换 engine、快照、失败观察 | [note.md](contract_lab/experiments/root0/note.md) |
 | 2026-12-18 18:34 | Cordis 核心动作的最小读本：effect 登记 + dispose 清理 | [cordis-effect](contract_lab/experiments/cordis-effect/README.md) |
 | 2026-12-18 18:45 | 状态归属实验：engine 的 speed 归 engine，move 缺 engine 时停 | [state-ownership](contract_lab/experiments/state-ownership/README.md) |
+| 2026-12-18 19:05 | 惯性实验：船的速度归 world，engine 的推力归 engine；拆 engine 后船靠惯性继续走 | [inertia](contract_lab/experiments/inertia/README.md) |
 
 ## English
 
@@ -25,3 +26,4 @@ Key milestones only; details live in git history and each experiment's README. T
 | 2026-12-18 16:32 | Root experiment 0: state, rules, tick, engine swap, snapshot, failure | [note.md](contract_lab/experiments/root0/note.md) |
 | 2026-12-18 18:34 | Smallest Cordis primer: effect + dispose | [cordis-effect](contract_lab/experiments/cordis-effect/README.md) |
 | 2026-12-18 18:45 | State ownership experiment | [state-ownership](contract_lab/experiments/state-ownership/README.md) |
+| 2026-12-18 19:05 | Inertia experiment: ship velocity in world, engine thrust in the engine service | [inertia](contract_lab/experiments/inertia/README.md) |
