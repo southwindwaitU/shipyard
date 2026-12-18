@@ -1,6 +1,6 @@
 # Cordis 核心动作：effect 登记 + dispose 清理
 
-这里不是 Cordis 本身，也不是 ship 的实现。我们用几十行纯 JS 把 Cordis 的一个核心动作单独拎出来跑：**装上时登记设置和清理函数，卸载时由宿主执行清理。**
+这里用几十行纯 JS 写一个最小参考模型，把 Cordis 的一个核心动作单独拎出来跑：**装上时登记设置和清理函数，卸载时由宿主执行清理。**
 
 ## 参考的 DSH / Cordis 位置
 
@@ -11,7 +11,7 @@
 - Cordis README（Quick Start、Effects/listeners/services removed when their owning fiber is disposed）：
   <https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/cordis/README.md>
 
-我们只抄了它的一个动作，没抄事件、logger、loader、依赖注入、热更新那些。
+目前的范围是这个核心动作；事件、logger、loader、依赖注入、热更新留到后续需要时再看。
 
 ## 文件
 
@@ -55,7 +55,7 @@ disposed
 | `heartbeat.effect(setup)` | `ctx.effect(setup)` |
 | 返回一个 disposer，存进 `disposers` | Cordis 的 `Fiber.effect` 把 disposer 收进 `_disposables` |
 | `heartbeat.dispose()` 倒着执行 disposer | `Fiber._unload()` 清理 `_disposables`，`fiber.dispose()` 等它完成 |
-| 没有实现的 | `PENDING`/`FAILED` 状态、依赖 `inject`/Service、事件、配置、子插件递归、多个异步 disposer 并发等 |
+| 当前范围 | 已实现 effect 登记 + dispose 清理；`PENDING`/`FAILED` 状态、依赖 `inject`/Service、事件、配置、子插件递归、多个异步 disposer 并发等留到后续实验 |
 
 ## 对 ship 的设想
 
