@@ -15,6 +15,7 @@
 | 2026-12-18 18:45 | 状态归属实验：engine 的 speed 归 engine，move 缺 engine 时停 | [state-ownership](contract_lab/experiments/state-ownership/README.md) |
 | 2026-12-18 19:05 | 惯性实验：船的速度归 world，engine 的推力归 engine；拆 engine 后船靠惯性继续走 | [inertia](contract_lab/experiments/inertia/README.md) |
 | 2026-12-18 19:10 | 失败安装实验：坏插件登记了 effect 后抛错，宿主只撤回这次登记的 effect；world 不动 | [failed-install](contract_lab/experiments/failed-install/README.md) |
+| 2026-12-21 14:10 | 依赖实验：inject 缺服务就 PENDING，服务消失时依赖者先停，服务回来自动重载 | [dependencies](contract_lab/experiments/dependencies/README.md) |
 
 ## English
 
@@ -29,3 +30,4 @@ Key milestones only; details live in git history and each experiment's README. T
 | 2026-12-18 18:45 | State ownership experiment | [state-ownership](contract_lab/experiments/state-ownership/README.md) |
 | 2026-12-18 19:05 | Inertia experiment: ship velocity in world, engine thrust in the engine service | [inertia](contract_lab/experiments/inertia/README.md) |
 | 2026-12-18 19:10 | Failed-install experiment: a bad plugin's registered effects are withdrawn; world untouched | [failed-install](contract_lab/experiments/failed-install/README.md) |
+| 2026-12-21 14:10 | Dependency experiment: inject waits as PENDING, dependents unload before providers, reload when the service returns | [dependencies](contract_lab/experiments/dependencies/README.md) |
