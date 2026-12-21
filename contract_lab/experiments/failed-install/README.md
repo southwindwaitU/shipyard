@@ -50,7 +50,7 @@ tick
 - `cleanups` 像 Fiber 的 `_disposables`；`effect(setup)` 像 `ctx.effect(setup)`。
 - 安装时抛错会清理本次已登记的效果，对应 Cordis 的 Fiber：`apply` 抛错后进入 `FAILED`，并清掉它的效果（看 [教程第 2 章](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md) 的状态机和 [fiber.ts](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/cordis/src/fiber.ts) 的 `_reload` / `_unload`）。
 - Cordis 里失败的 Fiber 要显式 `update()` 才恢复（见 [vendor/cordis/README.md](https://github.com/deepseek-ai/deepseek-harness/blob/master/vendor/cordis/README.md)）；我们这版先只做“清理干净，不影响别人”，失败标记和恢复留给后续。
-- 这里用 `checkpoint` 手工模拟“这次安装自己的登记”；真实 Cordis 用 Fiber owns effects。还没有异步清理并发、依赖、PENDING 等。
+- 这里用 `checkpoint` 手工模拟“这次安装自己的登记”；真实 Cordis 用 Fiber owns effects。依赖、PENDING 见 [dependencies 实验](../dependencies/README.md)；异步清理并发等留给后续。
 
 ## 对 ship 的设想
 
