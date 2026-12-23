@@ -30,8 +30,8 @@ pub fn engine_plugin() -> PluginDef {
 
         // 登记一个清理 effect（这里只是打印）。
         ctx.effect(|| -> Cleanup {
-            println!("  [engine] 装上");
-            Box::new(|| println!("  [engine] 清理"))
+            eprintln!("  [engine] 装上");
+            Box::new(|| eprintln!("  [engine] 清理"))
         });
 
         Ok(())
@@ -47,8 +47,8 @@ pub fn move_plugin() -> PluginDef {
         });
 
         ctx.effect(|| -> Cleanup {
-            println!("  [move] 装上");
-            Box::new(|| println!("  [move] 清理"))
+            eprintln!("  [move] 装上");
+            Box::new(|| eprintln!("  [move] 清理"))
         });
 
         Ok(())
@@ -65,8 +65,8 @@ pub fn monitor_plugin() -> PluginDef {
             .unwrap_or(-1);
 
         ctx.effect(move || -> Cleanup {
-            println!("  [monitor] 启动，读到 engine.thrust = {thrust}");
-            Box::new(|| println!("  [monitor] 清理"))
+            eprintln!("  [monitor] 启动，读到 engine.thrust = {thrust}");
+            Box::new(|| eprintln!("  [monitor] 清理"))
         });
 
         Ok(())
