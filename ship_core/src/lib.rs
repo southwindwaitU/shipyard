@@ -16,6 +16,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 pub mod plugins;
+pub mod cli;
 
 /// 插件配置。现在先用一个整数（例如 engine 的 thrust），以后可以扩展。
 pub type Config = i64;
@@ -415,6 +416,11 @@ impl Ship {
     /// 调试用：看一个插件现在的状态（行为验证不依赖它）。
     pub fn state_of(&self, name: &str) -> Option<State> {
         self.installed.get(name).map(|inst| inst.state)
+    }
+
+    /// 已声明的插件名字（按 define 顺序）。
+    pub fn plugin_names(&self) -> Vec<&str> {
+        self.defs.iter().map(|def| def.name.as_str()).collect()
     }
 
     /// 调试用：看一个插件 apply 失败时的错误信息。

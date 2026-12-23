@@ -21,6 +21,7 @@
 | 2026-12-23 15:53 | 新建 Rust crate `ship_core` 骨架（后续再补 Rust 代码） | [ship_core](ship_core/README.md) |
 | 2026-12-23 16:12 | `ship_core` 实现完成：无头宿主 + 原生插件清单 + 5 个 Rust 行为测试全部通过 | [ship_core](ship_core/README.md) |
 | 2026-12-23 16:22 | 命名定稿：引擎运行实例 `Host` → `Ship`；运行时状态 `World` → `ShipState`（ship 就是整个引擎，`Ship` 是它的运行实例） | [ship_core](ship_core/README.md) |
+| 2026-12-23 16:28 | `ship_core` 加无头 CLI：stdin 逐行读 `install/remove/step/state/plugins/help/exit`，逐行回 JSON；9 个 Rust 测试通过 | [cli.rs](ship_core/src/cli.rs) |
 
 ## English
 
@@ -41,3 +42,4 @@ Key milestones only; details live in git history and each experiment's README. T
 | 2026-12-23 15:53 | Rust crate `ship_core` skeleton created; Rust code to be added next | [ship_core](ship_core/README.md) |
 | 2026-12-23 16:12 | `ship_core` implemented: headless host + native plugin list + 5 Rust behavior tests pass | [ship_core](ship_core/README.md) |
 | 2026-12-23 16:22 | Naming settled: engine instance `Host` → `Ship`; runtime state `World` → `ShipState` (ship is the whole engine; `Ship` is its running instance) | [ship_core](ship_core/README.md) |
+| 2026-12-23 16:28 | `ship_core` gains a headless CLI: line-based stdin commands (`install/remove/step/state/plugins/help/exit`), one JSON line per reply; 9 Rust tests pass | [cli.rs](ship_core/src/cli.rs) |

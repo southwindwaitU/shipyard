@@ -23,21 +23,75 @@ Rust 里一个“包 / 库”的单位叫 **crate**（字面意思“板条箱�
 | `src/lib.rs` | `ShipState`、`PluginDef`、`Ctx`、`Ship`：船的状态、插件声明、引擎运行实例 `Ship`（define/install/remove/step/服务/依赖/effect 清理） |
 | `src/plugins.rs` | 原生插件 `engine`、`move`、`monitor`，以及 `native_plugins()` 声明清单 |
 | `src/main.rs` | 无头入口：声明原生插件清单，跑一段演示（不写规则） |
+| `src/cli.rs` | 无头 CLI 的命令循环：stdin 逐行读命令、stdout 逐行回 JSON |
 | `tests/behavior.rs` | 黑盒行为测试（对应 JS 的 `check.mjs`） |
+| `tests/cli.rs` | CLI 行为测试（喂命令、检查 JSON 输出） |
 | `Cargo.toml` | crate 名、版本、edition |
 
 ## 运行
 
-工具链装好后（本机是 rustc/cargo 1.100.1，GNU ship），在 `ship_core/` 里：
+工具链装好后（本机是 rustc/cargo 1.100.1，GNU host），在 `ship_core/` 里：
 
 ```sh
-cargo run
 cargo test
+cargo run -- demo     # 固定演示
+cargo run             # 无头 CLI：从 stdin 逐行读命令，每行回一行 JSON
 ```
 
 不需要第三方依赖；也可以加 `--offline`。
 
-`cargo run` 的无头演示输出：
+### 无头 CLI
+
+默认 `cargo run` 启动 CLI：从 stdin 逐行读命令，每行输出一行 JSON。
+提示和插件日志写 stderr，stdout 只有 JSON。
+
+| 命令 | 作用 |
+|---|---|
+| `install <插件名> [config]` | 装一个插件；config 默认 0（engine 的 config 是 thrust） |
+| `remove <插件名>` | 拆一个插件 |
+| `step [次数]` | 走 N 帧，默认 1 |
+| `state` | 打印 `ShipState` |
+| `plugins` | 列出已声明的插件 |
+| `help` | 列出命令 |
+| `exit` / `quit` | 退出 |
+
+出错（未知插件、参数不对、插件安装失败）不回 exit，回一行：
+
+```json
+{"ok":false,"error":"..."}
+```
+
+示例：把命令从 stdin 喂进去（PowerShell）：
+
+```powershell
+@(
+  "install move",
+  "install engine 5",
+  "step",
+  "step",
+  "remove engine",
+  "step",
+  "state",
+  "exit"
+) -join "`n" | cargo run --quiet
+```
+
+输出（stdout）：
+
+```text
+{"ok":true,"state":{"tick":0,"x":0,"velocity":0}}
+{"ok":true,"state":{"tick":0,"x":0,"velocity":0}}
+{"ok":true,"state":{"tick":1,"x":5,"velocity":5}}
+{"ok":true,"state":{"tick":2,"x":15,"velocity":10}}
+{"ok":true,"state":{"tick":2,"x":15,"velocity":10}}
+{"ok":true,"state":{"tick":3,"x":25,"velocity":10}}
+{"ok":true,"state":{"tick":3,"x":25,"velocity":10}}
+{"ok":true,"bye":true}
+```
+
+### 固定演示
+
+`cargo run -- demo` 的无头演示输出：
 
 ```text
 == ship_core headless demo ==
@@ -60,7 +114,7 @@ state = ShipState { tick: 3, x: 25, velocity: 10 }
 state = ShipState { tick: 4, x: 45, velocity: 20 }
 ```
 
-`cargo test`：5 个行为测试全部通过。
+`cargo test`：9 个测试全部通过（5 个行为测试 + 4 个 CLI 测试）。
 
 ## Ship 对外提供什么
 
@@ -154,3 +208,10 @@ let engine = PluginDef::new("engine")
 3. `fatigue_install_remove`：同一插件装拆 50 次不泄漏
 4. `failed_install_does_not_leak_or_break_good_plugins`：坏插件失败 30 次不影响好插件
 5. `native_plugins_run_through_the_same_plugin_system`：原生插件清单走同一套 PluginDef
+
+`tests/cli.rs`：
+
+1. `cli_runs_a_scripted_session`：装插件 → step → 拆 engine → 装新 engine → state / plugins / exit，逐行比对 JSON
+2. `cli_reports_errors_and_keeps_going`：未知插件、step 次数不对、未知命令、config 不是整数都回 `ok:false`，之后 state 仍可用
+3. `cli_lists_plugins_and_help`：`plugins`、`help` 的输出
+4. `cli_reports_plugin_apply_failure`：插件 apply 失败时 CLI 回 `ok:false` 并带上错误
