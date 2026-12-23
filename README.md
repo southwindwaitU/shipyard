@@ -12,6 +12,7 @@
 - 时间线：[TIMELINE.md](TIMELINE.md)
 - JS 基础：[js_learn/](js_learn/README.md)
 - 契约实验室：[contract_lab/](contract_lab/README.md)
+- Rust 核心：[ship_core/](ship_core/README.md)
 
 [English](#english)
 
@@ -25,6 +26,7 @@
 - Timeline: [TIMELINE.md](TIMELINE.md)
 - JS basics: [js_learn/](js_learn/README.md)
 - Contract lab: [contract_lab/](contract_lab/README.md)
+- Rust core: [ship_core/](ship_core/README.md)
 
 [中文](#中文)
 

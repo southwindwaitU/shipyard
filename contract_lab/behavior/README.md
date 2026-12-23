@@ -98,5 +98,5 @@ node check.mjs
 
 行为已经在 JS 里跑通并有了断言。下一步可以：
 
-1. 保持同样的行为，把这个小宿主翻成 Rust 的最小 crate（先只做 core，不碰 WASM）
+1. 保持同样的行为，把这个小宿主翻成 Rust 的最小 crate：目录已建好，见 [ship_core/](../../ship_core/README.md)（先只做 core，不碰 WASM）
 2. 或者继续做 JS 行为扩展（异步清理、显式恢复）

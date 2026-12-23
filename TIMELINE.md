@@ -18,6 +18,7 @@
 | 2026-12-21 14:10 | 依赖实验：inject 缺服务就 PENDING，服务消失时依赖者先停，服务回来自动重载 | [06-dependencies](contract_lab/research/06-dependencies/README.md) |
 | 2026-12-23 15:40 | 整合 JS 小宿主：把前面六项研究合成一个可检查的 host，做行为级验证 | [behavior](contract_lab/behavior/README.md) |
 | 2026-12-23 15:47 | 验证改为黑盒行为方式：行为场景 + 6 种安装顺序 + 50 次装拆 + 30 次失败注入，共 27 条断言 | [check.mjs](contract_lab/behavior/check.mjs) |
+| 2026-12-23 15:53 | 新建 Rust crate `ship_core` 骨架（后续再补 Rust 代码） | [ship_core](ship_core/README.md) |
 
 ## English
 
@@ -35,3 +36,4 @@ Key milestones only; details live in git history and each experiment's README. T
 | 2026-12-21 14:10 | Dependency experiment: inject waits as PENDING, dependents unload before providers, reload when the service returns | [06-dependencies](contract_lab/research/06-dependencies/README.md) |
 | 2026-12-23 15:40 | Integrated JS mini-host: behavior-level verification of the six studies | [behavior](contract_lab/behavior/README.md) |
 | 2026-12-23 15:47 | Verification switched to black-box behavior: scenarios + 6 install orders + 50 install/remove cycles + 30 failed installs | [check.mjs](contract_lab/behavior/check.mjs) |
+| 2026-12-23 15:53 | Rust crate `ship_core` skeleton created; Rust code to be added next | [ship_core](ship_core/README.md) |
