@@ -52,5 +52,5 @@ step 后 world: { tick: 3, x: 20 }
 
 ## 接下来的问题
 
-- 船的“惯性速度”和 engine 自己的推力怎么分开：见 [inertia 实验](../inertia/README.md)。
-- 插件装上时登记了 effect 后抛错，已经登记的东西怎么撤回：见 [failed-install 实验](../failed-install/README.md)。
+- 船的“惯性速度”和 engine 自己的推力怎么分开：见 [inertia 实验](../04-inertia/README.md)。
+- 插件装上时登记了 effect 后抛错，已经登记的东西怎么撤回：见 [failed-install 实验](../05-failed-install/README.md)。
