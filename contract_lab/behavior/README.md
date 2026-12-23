@@ -16,7 +16,7 @@
 ## 文件
 
 - `host.mjs`：小宿主本体
-- `check.mjs`：断言脚本，把行为约定变成 PASS/FAIL
+- `check.mjs`：黑盒行为验证脚本（不读内部状态，只看 world、服务值、外部副作用）
 
 运行：
 
@@ -41,7 +41,7 @@ node check.mjs
 | `host.remove(name)` | 拆掉一个插件：先停依赖者，再清自己，再注销服务 |
 | `host.step()` | 走一帧：按 define 顺序执行所有 ACTIVE 插件的 tick 规则 |
 | `host.world` | 船的状态 `{ tick, x, velocity }` |
-| `host.stateOf(name)` | `PENDING` / `ACTIVE` / `FAILED` / `NOT_INSTALLED` |
+| `host.stateOf(name)` | 调试用的内部状态查询（行为验证不使用） |
 | `host.get(name)` | 取当前服务值；没有就是 `undefined` |
 
 插件在 `apply(ctx, config)` 里拿到的 `ctx`：
@@ -65,25 +65,19 @@ node check.mjs
 8. **tick 顺序按 define 顺序**：先 define 的插件先跑规则；同一个插件内部按 `onTick` 登记顺序。重装插件不会改变这个顺序。
 9. **失败后不自动重试**：`FAILED` 的插件 `refresh` 不会重新启动它；目前用 `remove` 再 `install` 重新装。
 
-## `check.mjs` 检查了什么
+## `check.mjs` 怎么验证（黑盒，不照实现写）
 
-场景 1（依赖 / 惯性 / 重装）：
+`check.mjs` 只用公开入口（`define / install / remove / step / world / get`）和插件自己产生的外部副作用（world 的值、服务有没有、资源计数器、事件日志）来断言。
+它不调用 `stateOf`，也不断言 `PENDING / ACTIVE / FAILED` 这些内部状态名——那些是实现细节。
 
-- move 先装（无依赖）→ ACTIVE；monitor 依赖 engine → PENDING
-- 装 engine(thrust=5) → engine ACTIVE，monitor 自动 ACTIVE
-- 走两帧：`{tick:1,x:5,velocity:5}`、`{tick:2,x:15,velocity:10}`
-- 拆 engine → monitor PENDING、move 仍 ACTIVE、engine 服务没了
-- 清理顺序：monitor 清理先、engine 清理后
-- 再走一帧：x=25、tick=3、velocity=10（惯性）
-- 装新 engine(thrust=10) → monitor 自动恢复；再走一帧 x=45、tick=4、velocity=20（仍按 engine 先、move 后）
+四种方式：
 
-场景 2（失败安装）：
+1. **行为场景**：先装 move 和 monitor（engine 还没出现）→ monitor 的 effect 没启动；装 engine(thrust=5) 后 monitor 才启动；走两帧得到 `{tick:1,x:5,velocity:5}`、`{tick:2,x:15,velocity:10}`；拆 engine 这一刻 world 不变、monitor 清理先于 engine 清理、engine 服务不存在；再走一帧 x=25、velocity=10（惯性）；装新 engine(thrust=10) 后 monitor 重新启动且读到 10（旧的 5 不再出现），再走一帧 `{tick:4,x:45,velocity:20}`。
+2. **安装顺序无关性**：engine / move / monitor 的 6 种安装顺序，各走 3 帧，最终 world 都必须是 `{tick:3,x:30,velocity:15}`。
+3. **疲劳（泄漏检查）**：同一个插件装拆 50 次后，外部资源计数回到 0、服务不存在、再走一帧没有残留规则。
+4. **故障注入**：一个会提供坏服务、登记规则和两个 effect、然后抛错的插件，连续安装失败 30 次：外部资源计数为 0、坏服务不存在、依赖它的插件没启动、好插件只启动一次且规则继续工作、卸载后规则停止。
 
-- good ACTIVE；needsBad 依赖 badService → PENDING
-- 装 bad：提供 badService、登记两个 effect、抛错 → FAILED
-- badService 被撤回；两个清理倒序执行（清理 2 → 清理 1）；needsBad 仍 PENDING
-- good 仍 ACTIVE；`host.step()` 后 `world.tick` 变 1，证明 good 的规则没受影响
-- 之后 good 仍能正常卸载
+合计 27 条 PASS。
 
 ## 与 DSH / Cordis 的对应
 
