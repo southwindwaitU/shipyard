@@ -62,4 +62,4 @@ tick
 - **世界快照/回滚由 ship 宿主自己加**：Cordis 只清理登记过的 effect，插件直接改共享数据的部分不会自动改回去。所以失败时要回到操作前的世界快照、标记 failed、显式恢复。
 - **核心保持小**：先借 effect + owner + 以后需要的依赖；其余按需要长。
 
-下一步的候选实验：把 `root0` 的 `speed` 挪进 engine 自己的一块状态/服务里，让 `move` 依赖它，再拆 engine、让它抛错，看幽灵速度是否消失、宿主回滚是否生效。
+后续实验：[03-state-ownership](../03-state-ownership/README.md)（状态归属）与 [04-inertia](../04-inertia/README.md)（船的速度 vs engine 的推力）。
