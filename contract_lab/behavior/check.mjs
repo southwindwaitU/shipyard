@@ -7,7 +7,7 @@
 // 和上一版的区别：
 //   之前用 stateOf(name) 断言内部状态（PENDING/ACTIVE/FAILED），那是照着实现写的检查。
 //   现在不看内部状态，只从外面观察：
-//     - host.world 变了什么
+//     - host.simulation 变了什么
 //     - host.get(服务名) 现在有没有服务
 //     - 插件自己登记的外部计数器（资源有没有泄漏）
 //     - 插件 effect 什么时候开始/清理（外部副作用）
@@ -53,8 +53,8 @@ function makeShip() {
       const engine = { thrust: config.thrust }
       ctx.provide("engine", engine)
 
-      ctx.onTick((world) => {
-        world.velocity = world.velocity + engine.thrust
+      ctx.onTick((simulation) => {
+        simulation.velocity = simulation.velocity + engine.thrust
       })
 
       ctx.effect(() => {
@@ -67,9 +67,9 @@ function makeShip() {
   host.define("move", {
     inject: [],
     apply(ctx) {
-      ctx.onTick((world) => {
-        world.x = world.x + world.velocity
-        world.tick = world.tick + 1
+      ctx.onTick((simulation) => {
+        simulation.x = simulation.x + simulation.velocity
+        simulation.tick = simulation.tick + 1
       })
 
       ctx.effect(() => {
@@ -115,21 +115,21 @@ check("engine 出现后 monitor 启动了", events.includes("monitor 开始，th
 
 // 走两帧。
 host.step()
-check("第 1 帧：加速 5、移动 5、tick 1", host.world, { tick: 1, x: 5, velocity: 5 })
+check("第 1 帧：加速 5、移动 5、tick 1", host.simulation, { tick: 1, x: 5, velocity: 5 })
 host.step()
-check("第 2 帧：加速 5、移动 10、tick 2", host.world, { tick: 2, x: 15, velocity: 10 })
+check("第 2 帧：加速 5、移动 10、tick 2", host.simulation, { tick: 2, x: 15, velocity: 10 })
 
-// 拆 engine。拆的这一刻 world 应该保持原样。
+// 拆 engine。拆的这一刻 simulation 应该保持原样。
 events.length = 0
 host.remove("engine")
 
-check("拆 engine 这一刻 world 不变", host.world, { tick: 2, x: 15, velocity: 10 })
+check("拆 engine 这一刻 simulation 不变", host.simulation, { tick: 2, x: 15, velocity: 10 })
 check("engine 服务没了", host.get("engine"), undefined)
 check("依赖 engine 的 monitor 先清理，engine 后清理", events, ["monitor 清理", "engine 清理"])
 
 // 拆掉 engine 后再走一帧：没有加速，但 move 照常按 velocity=10 走（惯性）。
 host.step()
-check("拆 engine 后靠惯性继续走", host.world, { tick: 3, x: 25, velocity: 10 })
+check("拆 engine 后靠惯性继续走", host.simulation, { tick: 3, x: 25, velocity: 10 })
 
 // 装新 engine（thrust=10）。
 events.length = 0
@@ -141,7 +141,7 @@ check("旧 engine 的 thrust=5 没有留下来", events.includes("monitor 开始
 // 再走一帧：新 engine 加速 10，move 用新速度移动。
 // 规则顺序仍是 engine 先、move 后 → velocity 10+10=20，x 25+20=45，tick 4。
 host.step()
-check("重装后：先加速到 20，再移动到 45", host.world, { tick: 4, x: 45, velocity: 20 })
+check("重装后：先加速到 20，再移动到 45", host.simulation, { tick: 4, x: 45, velocity: 20 })
 
 
 // ============================================================================
@@ -174,7 +174,7 @@ for (const order of orders) {
   h.step()
 
   // 3 帧后：velocity = 5*3 = 15；x = 5 + 10 + 15 = 30；tick = 3。
-  check("安装顺序 " + order.join(" → "), h.world, { tick: 3, x: 30, velocity: 15 })
+  check("安装顺序 " + order.join(" → "), h.simulation, { tick: 3, x: 30, velocity: 15 })
 }
 
 
@@ -192,8 +192,8 @@ host3.define("ticker", {
   apply(ctx) {
     openResources += 1
     ctx.provide("ticker", { open: true })
-    ctx.onTick((world) => {
-      world.tick = world.tick + 1
+    ctx.onTick((simulation) => {
+      simulation.tick = simulation.tick + 1
     })
     ctx.effect(() => {
       return () => {
@@ -211,9 +211,9 @@ for (let i = 0; i < 50; i++) {
 check("装拆 50 次后，资源数回到 0", openResources, 0)
 check("装拆 50 次后，服务不存在", host3.get("ticker"), undefined)
 
-// 再走一帧：如果还有残留的 tick 规则，world.tick 会变成 1。
+// 再走一帧：如果还有残留的 tick 规则，simulation.tick 会变成 1。
 host3.step()
-check("装拆 50 次后，没有残留的 tick 规则", host3.world, { tick: 0, x: 0, velocity: 0 })
+check("装拆 50 次后，没有残留的 tick 规则", host3.simulation, { tick: 0, x: 0, velocity: 0 })
 
 
 // ============================================================================
@@ -232,8 +232,8 @@ let needsBadStarts = 0
 host4.define("good", {
   inject: [],
   apply(ctx) {
-    ctx.onTick((world) => {
-      world.x = world.x + 1
+    ctx.onTick((simulation) => {
+      simulation.x = simulation.x + 1
     })
     ctx.effect(() => {
       goodStarts += 1
@@ -249,8 +249,8 @@ host4.define("bad", {
   inject: [],
   apply(ctx) {
     ctx.provide("badService", { ok: true })
-    ctx.onTick((world) => {
-      world.tick = world.tick + 100
+    ctx.onTick((simulation) => {
+      simulation.tick = simulation.tick + 100
     })
     ctx.effect(() => {
       openBadResources += 1
@@ -295,13 +295,13 @@ check("好插件只启动了一次", goodStarts, 1)
 
 // 走一帧：good 的规则应该还在跑（x: 0 → 1）；bad 的规则不能留下（tick 应该还是 0）。
 host4.step()
-check("失败安装没留下规则，好插件照常工作", host4.world, { tick: 0, x: 1, velocity: 0 })
+check("失败安装没留下规则，好插件照常工作", host4.simulation, { tick: 0, x: 1, velocity: 0 })
 
 // 拆掉 good：清理函数执行，规则也应该停。
 host4.remove("good")
 check("good 的清理函数执行了一次", goodStops, 1)
 host4.step()
-check("good 拆掉后规则停止", host4.world, { tick: 0, x: 1, velocity: 0 })
+check("good 拆掉后规则停止", host4.simulation, { tick: 0, x: 1, velocity: 0 })
 
 
 // ============================================================================

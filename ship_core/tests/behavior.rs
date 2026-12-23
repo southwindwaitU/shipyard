@@ -15,7 +15,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use ship_core::plugins::{native_plugins, EngineService};
-use ship_core::{Host, PluginDef, World};
+use ship_core::{Host, PluginDef, SimulationState};
 
 type Events = Rc<RefCell<Vec<String>>>;
 
@@ -34,9 +34,9 @@ fn strs(items: &[&str]) -> Vec<String> {
     items.iter().map(|item| item.to_string()).collect()
 }
 
-/// 造一个期望的 World，方便写断言。
-fn world(tick: i64, x: i64, velocity: i64) -> World {
-    World { tick, x, velocity }
+/// 造一个期望的 SimulationState，方便写断言。
+fn simulation(tick: i64, x: i64, velocity: i64) -> SimulationState {
+    SimulationState { tick, x, velocity }
 }
 
 /// 新建一个宿主，并 define 三个用事件记录副作用的测试插件：
@@ -51,8 +51,8 @@ fn make_ship() -> (Host, Events) {
         PluginDef::new("engine").on_apply(move |ctx, config| {
             let thrust = config;
             ctx.provide("engine", Arc::new(EngineService { thrust }));
-            ctx.on_tick(move |world| {
-                world.velocity += thrust;
+            ctx.on_tick(move |simulation| {
+                simulation.velocity += thrust;
             });
 
             let ev = Rc::clone(&ev);
@@ -69,9 +69,9 @@ fn make_ship() -> (Host, Events) {
     // move：不依赖 engine；每帧按船自己的 velocity 移动。
     let ev = Rc::clone(&events);
     host.define(PluginDef::new("move").on_apply(move |ctx, _config| {
-        ctx.on_tick(|world| {
-            world.x += world.velocity;
-            world.tick += 1;
+        ctx.on_tick(|simulation| {
+            simulation.x += simulation.velocity;
+            simulation.tick += 1;
         });
 
         let ev = Rc::clone(&ev);
@@ -129,20 +129,20 @@ fn behavior_scenario() {
 
     // 走两帧。
     host.step();
-    assert_eq!(host.world(), &world(1, 5, 5));
+    assert_eq!(host.simulation(), &simulation(1, 5, 5));
     host.step();
-    assert_eq!(host.world(), &world(2, 15, 10));
+    assert_eq!(host.simulation(), &simulation(2, 15, 10));
 
-    // 拆 engine：world 在这一刻不变；依赖它的 monitor 先清理，engine 后清理。
+    // 拆 engine：simulation 在这一刻不变；依赖它的 monitor 先清理，engine 后清理。
     events.borrow_mut().clear();
     host.remove("engine");
-    assert_eq!(host.world(), &world(2, 15, 10));
+    assert_eq!(host.simulation(), &simulation(2, 15, 10));
     assert!(host.get::<EngineService>("engine").is_none());
     assert_eq!(snapshot(&events), strs(&["monitor 清理", "engine 清理"]));
 
     // 没有 engine，再走一帧：靠惯性，x 15+10=25。
     host.step();
-    assert_eq!(host.world(), &world(3, 25, 10));
+    assert_eq!(host.simulation(), &simulation(3, 25, 10));
 
     // 装新 engine（thrust = 10）：monitor 自动重新启动，读到新的 10。
     events.borrow_mut().clear();
@@ -152,7 +152,7 @@ fn behavior_scenario() {
 
     // 再走一帧：仍按 engine 先、move 后；velocity 10+10=20，x 25+20=45。
     host.step();
-    assert_eq!(host.world(), &world(4, 45, 20));
+    assert_eq!(host.simulation(), &simulation(4, 45, 20));
 }
 
 #[test]
@@ -179,8 +179,8 @@ fn install_order_does_not_matter() {
         host.step();
 
         assert_eq!(
-            host.world(),
-            &world(3, 30, 15),
+            host.simulation(),
+            &simulation(3, 30, 15),
             "安装顺序 {order:?} 的结果应该一样"
         );
     }
@@ -198,8 +198,8 @@ fn fatigue_install_remove() {
         PluginDef::new("ticker").on_apply(move |ctx, _config| {
             o.set(o.get() + 1);
             ctx.provide("ticker", Arc::new(42i64));
-            ctx.on_tick(|world| {
-                world.tick += 1;
+            ctx.on_tick(|simulation| {
+                simulation.tick += 1;
             });
 
             let o = Rc::clone(&o);
@@ -218,7 +218,7 @@ fn fatigue_install_remove() {
     assert!(host.get::<i64>("ticker").is_none());
 
     host.step();
-    assert_eq!(host.world(), &world(0, 0, 0), "不应残留 tick 规则");
+    assert_eq!(host.simulation(), &simulation(0, 0, 0), "不应残留 tick 规则");
 }
 
 #[test]
@@ -235,8 +235,8 @@ fn failed_install_does_not_leak_or_break_good_plugins() {
     let gt = Rc::clone(&good_stops);
     host.define(
         PluginDef::new("good").on_apply(move |ctx, _config| {
-            ctx.on_tick(|world| {
-                world.x += 1;
+            ctx.on_tick(|simulation| {
+                simulation.x += 1;
             });
 
             let gs = Rc::clone(&gs);
@@ -256,8 +256,8 @@ fn failed_install_does_not_leak_or_break_good_plugins() {
     host.define(
         PluginDef::new("bad").on_apply(move |ctx, _config| {
             ctx.provide("badService", Arc::new(1i64));
-            ctx.on_tick(|world| {
-                world.tick += 100;
+            ctx.on_tick(|simulation| {
+                simulation.tick += 100;
             });
 
             for _ in 0..2 {
@@ -304,13 +304,13 @@ fn failed_install_does_not_leak_or_break_good_plugins() {
 
     // good 的规则正常：x 0 → 1；bad 的规则不能留下（tick 应该还是 0）。
     host.step();
-    assert_eq!(host.world(), &world(0, 1, 0));
+    assert_eq!(host.simulation(), &simulation(0, 1, 0));
 
     // 拆掉 good：清理一次，规则停止。
     host.remove("good");
     assert_eq!(good_stops.get(), 1);
     host.step();
-    assert_eq!(host.world(), &world(0, 1, 0));
+    assert_eq!(host.simulation(), &simulation(0, 1, 0));
 }
 
 #[test]
@@ -327,13 +327,13 @@ fn native_plugins_run_through_the_same_plugin_system() {
 
     host.step();
     host.step();
-    assert_eq!(host.world(), &world(2, 15, 10));
+    assert_eq!(host.simulation(), &simulation(2, 15, 10));
 
     host.remove("engine");
     host.step();
-    assert_eq!(host.world(), &world(3, 25, 10));
+    assert_eq!(host.simulation(), &simulation(3, 25, 10));
 
     host.install("engine", 10).unwrap();
     host.step();
-    assert_eq!(host.world(), &world(4, 45, 20));
+    assert_eq!(host.simulation(), &simulation(4, 45, 20));
 }

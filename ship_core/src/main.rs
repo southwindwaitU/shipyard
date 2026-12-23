@@ -29,20 +29,20 @@ fn main() {
 
     println!("-- 走 2 帧 --");
     host.step();
-    println!("world = {:?}", host.world());
+    println!("simulation = {:?}", host.simulation());
     host.step();
-    println!("world = {:?}", host.world());
+    println!("simulation = {:?}", host.simulation());
 
     println!("-- 拆掉 engine --");
     host.remove("engine");
-    println!("world（拆的这一刻不变） = {:?}", host.world());
+    println!("simulation（拆的这一刻不变） = {:?}", host.simulation());
 
     println!("-- 没有 engine，靠惯性走 1 帧 --");
     host.step();
-    println!("world = {:?}", host.world());
+    println!("simulation = {:?}", host.simulation());
 
     println!("-- 装新 engine（thrust = 10）--");
     host.install("engine", 10).expect("engine 已声明");
     host.step();
-    println!("world = {:?}", host.world());
+    println!("simulation = {:?}", host.simulation());
 }

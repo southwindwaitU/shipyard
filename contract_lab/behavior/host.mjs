@@ -2,13 +2,13 @@
 // host.mjs —— ship 的整合小宿主（行为级验证）
 //
 // 这个文件把前面六个研究实验合到一起：
-//   world + 规则 + tick          （01-root / 04-inertia）
+//   simulation + 规则 + tick          （01-root / 04-inertia）
 //   effect 登记 + 卸载清理       （02-effect）
 //   安装失败只撤回本次登记       （05-failed-install）
 //   服务 + inject 依赖           （06-dependencies）
-//   船的状态归 world、engine 的状态归 engine 服务（03-state-ownership）
+//   船的状态归 simulation、engine 的状态归 engine 服务（03-state-ownership）
 //
-// 范围：只做“引擎的可插拔”；world 是船自己的数据，卸载插件不会回滚它。
+// 范围：只做“引擎的可插拔”；simulation 是船自己的数据，卸载插件不会回滚它。
 //
 // 用法（在 check.mjs 里能看到完整例子）：
 //   const host = createHost()
@@ -23,7 +23,7 @@
 export function createHost() {
   // 船自己的状态。只有插件的 tick 规则会改它；
   // 卸载插件、安装失败都不会把它改回去。
-  const world = { tick: 0, x: 0, velocity: 0 }
+  const simulation = { tick: 0, x: 0, velocity: 0 }
 
   // 插件说明书：插件名 → { inject, apply }。
   // 用 define 的先后顺序存；step 时也按这个顺序找规则。
@@ -98,7 +98,7 @@ export function createHost() {
         inst.cleanups.push(setup())
       },
 
-      // 登记一条 tick 规则：每次 host.step() 时被调用，参数是 world。
+      // 登记一条 tick 规则：每次 host.step() 时被调用，参数是 simulation。
       onTick(rule) {
         inst.rules.push(rule)
       },
@@ -232,7 +232,7 @@ export function createHost() {
       const inst = installed[name]
       if (!inst || inst.state !== "ACTIVE") continue
       for (const rule of inst.rules) {
-        rule(world)
+        rule(simulation)
       }
     }
   }
@@ -248,5 +248,5 @@ export function createHost() {
     return services[name]
   }
 
-  return { world, define, install, remove, step, stateOf, get }
+  return { simulation, define, install, remove, step, stateOf, get }
 }
