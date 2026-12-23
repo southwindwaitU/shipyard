@@ -1,13 +1,13 @@
 //! ship_core —— ship 的第一个 Rust crate：无头的小宿主。
 //!
 //! 它把 `contract_lab/behavior` 里验证过的行为搬到 Rust：
-//! - 船的状态：`World { tick, x, velocity }`
+//! - 船的状态：`ShipState { tick, x, velocity }`
 //! - 插件说明书：`PluginDef { name, inject, apply }`
-//! - 宿主：`Host`，提供 `define / install / remove / step / world / get`
+//! - 宿主：`Ship`，提供 `define / install / remove / step / state / get`
 //! - 状态：`Pending`（等待）/ `Active`（运行中）/ `Failed`（失败）
 //! - effect 清理栈、安装失败只撤回本次登记、依赖、tick 顺序
 //!
-//! 范围：引擎的可插拔。`World` 是船自己的普通数据，卸载插件不会回滚它。
+//! 范围：引擎的可插拔。`ShipState` 是船自己的普通数据，卸载插件不会回滚它。
 //!
 //! 一个原生插件就是“用 Rust 写、编译进这个二进制、但照样走统一插件接口”的部件。
 
@@ -28,7 +28,7 @@ pub type Service = Arc<dyn Any + Send + Sync>;
 
 /// 船自己的状态。宿主保存；插件的 tick 规则可以改它。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct World {
+pub struct ShipState {
     pub tick: i64,
     pub x: i64,
     pub velocity: i64,
@@ -90,7 +90,7 @@ pub struct Ctx {
     /// 本插件登记的清理函数（栈）
     cleanups: Vec<Cleanup>,
     /// 本插件登记的 tick 规则
-    rules: Vec<Box<dyn FnMut(&mut World)>>,
+    rules: Vec<Box<dyn FnMut(&mut ShipState)>>,
 }
 
 impl Ctx {
@@ -120,10 +120,10 @@ impl Ctx {
         self.cleanups.push(cleanup);
     }
 
-    /// 登记一条 tick 规则：每次 `Host::step()` 时调用它，参数是 `&mut World`。
+    /// 登记一条 tick 规则：每次 `Ship::step()` 时调用它，参数是 `&mut ShipState`。
     pub fn on_tick<F>(&mut self, rule: F)
     where
-        F: FnMut(&mut World) + 'static,
+        F: FnMut(&mut ShipState) + 'static,
     {
         self.rules.push(Box::new(rule));
     }
@@ -135,13 +135,13 @@ struct Instance {
     state: State,
     cleanups: Vec<Cleanup>,
     provided: Vec<String>,
-    rules: Vec<Box<dyn FnMut(&mut World)>>,
+    rules: Vec<Box<dyn FnMut(&mut ShipState)>>,
     error: Option<String>,
 }
 
 /// 小宿主本体。
-pub struct Host {
-    world: World,
+pub struct Ship {
+    state: ShipState,
     /// 插件说明书，按 define 的顺序保存（step 也按这个顺序找规则）
     defs: Vec<PluginDef>,
     /// 当前装着的插件：插件名 → 安装记录
@@ -150,11 +150,11 @@ pub struct Host {
     services: HashMap<String, Service>,
 }
 
-impl Host {
+impl Ship {
     /// 新建一个宿主：世界清零，什么都没有。
     pub fn new() -> Self {
         Self {
-            world: World::default(),
+            state: ShipState::default(),
             defs: Vec::new(),
             installed: HashMap::new(),
             services: HashMap::new(),
@@ -162,8 +162,8 @@ impl Host {
     }
 
     /// 看船当前的状态。
-    pub fn world(&self) -> &World {
-        &self.world
+    pub fn state(&self) -> &ShipState {
+        &self.state
     }
 
     /// 登记一个插件说明书（还没装上）。
@@ -388,16 +388,16 @@ impl Host {
     pub fn step(&mut self) {
         let names: Vec<String> = self.defs.iter().map(|def| def.name.clone()).collect();
 
-        // 把两个字段分开借：installed 用来拿规则，world 用来传给规则。
-        let Host {
-            installed, world, ..
+        // 把两个字段分开借：installed 用来拿规则，state 用来传给规则。
+        let Ship {
+            installed, state, ..
         } = self;
 
         for name in names {
             if let Some(inst) = installed.get_mut(&name) {
                 if inst.state == State::Active {
                     for rule in &mut inst.rules {
-                        rule(world);
+                        rule(state);
                     }
                 }
             }
@@ -425,7 +425,7 @@ impl Host {
     }
 }
 
-impl Default for Host {
+impl Default for Ship {
     fn default() -> Self {
         Self::new()
     }
