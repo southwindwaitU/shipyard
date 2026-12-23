@@ -20,7 +20,7 @@
 | 2026-12-23 15:47 | 验证改为黑盒行为方式：行为场景 + 6 种安装顺序 + 50 次装拆 + 30 次失败注入，共 27 条断言 | [check.mjs](contract_lab/behavior/check.mjs) |
 | 2026-12-23 15:53 | 新建 Rust crate `ship_core` 骨架（后续再补 Rust 代码） | [ship_core](ship_core/README.md) |
 | 2026-12-23 16:12 | `ship_core` 实现完成：无头宿主 + 原生插件清单 + 5 个 Rust 行为测试全部通过 | [ship_core](ship_core/README.md) |
-| 2026-12-23 16:16 | 当前宿主的状态改名：JS 的 `world` → `simulation`，Rust 的 `World` → `SimulationState`（ship 是引擎本身，状态属于被模拟的数据） | [ship_core](ship_core/README.md) |
+| 2026-12-23 16:22 | 命名定稿：引擎运行实例 `Host` → `Ship`；运行时状态 `World` → `ShipState`（ship 就是整个引擎，`Ship` 是它的运行实例） | [ship_core](ship_core/README.md) |
 
 ## English
 
@@ -40,4 +40,4 @@ Key milestones only; details live in git history and each experiment's README. T
 | 2026-12-23 15:47 | Verification switched to black-box behavior: scenarios + 6 install orders + 50 install/remove cycles + 30 failed installs | [check.mjs](contract_lab/behavior/check.mjs) |
 | 2026-12-23 15:53 | Rust crate `ship_core` skeleton created; Rust code to be added next | [ship_core](ship_core/README.md) |
 | 2026-12-23 16:12 | `ship_core` implemented: headless host + native plugin list + 5 Rust behavior tests pass | [ship_core](ship_core/README.md) |
-| 2026-12-23 16:16 | Renamed active host state: JS `world` → `simulation`, Rust `World` → `SimulationState` (ship is the engine; the state is the simulated data) | [ship_core](ship_core/README.md) |
+| 2026-12-23 16:22 | Naming settled: engine instance `Host` → `Ship`; runtime state `World` → `ShipState` (ship is the whole engine; `Ship` is its running instance) | [ship_core](ship_core/README.md) |

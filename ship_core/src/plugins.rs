@@ -3,7 +3,7 @@
 //! 宿主里没有 `if name == "engine"` 这样的特殊逻辑；它只知道 `PluginDef`。
 //!
 //! 这里的 `native_plugins()` 就是“原生插件清单”：
-//! `main.rs` 启动时把清单里的每个插件交给 `host.define(...)`。
+//! `main.rs` 启动时把清单里的每个插件交给 `ship.define(...)`。
 
 use std::sync::Arc;
 
@@ -24,8 +24,8 @@ pub fn engine_plugin() -> PluginDef {
         ctx.provide("engine", Arc::new(EngineService { thrust }));
 
         // 每帧加速：把 thrust 加到船自己的速度上。
-        ctx.on_tick(move |simulation| {
-            simulation.velocity += thrust;
+        ctx.on_tick(move |state| {
+            state.velocity += thrust;
         });
 
         // 登记一个清理 effect（这里只是打印）。
@@ -41,9 +41,9 @@ pub fn engine_plugin() -> PluginDef {
 /// move 插件：不依赖 engine；每帧按船自己的 `velocity` 移动。
 pub fn move_plugin() -> PluginDef {
     PluginDef::new("move").on_apply(|ctx, _config| {
-        ctx.on_tick(|simulation| {
-            simulation.x += simulation.velocity;
-            simulation.tick += 1;
+        ctx.on_tick(|state| {
+            state.x += state.velocity;
+            state.tick += 1;
         });
 
         ctx.effect(|| -> Cleanup {

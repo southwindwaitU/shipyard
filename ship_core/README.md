@@ -1,4 +1,4 @@
-# ship_core/ · ship 的第一个 Rust crate（无头小宿主）
+# ship_core/ · ship 的第一个 Rust crate（无头 Ship 核心）
 
 日期：2026-12-23
 
@@ -14,13 +14,13 @@ Rust 里一个“包 / 库”的单位叫 **crate**（字面意思“板条箱�
 - 行为测试：`tests/behavior.rs`
 - 多个 crate 放在一起叫 **workspace**（现在只有一个 crate，用不到）
 
-它把 [contract_lab/behavior/](../contract_lab/behavior/README.md) 里验证过的 JS 小宿主行为搬到了 Rust。
+它把 [contract_lab/behavior/](../contract_lab/behavior/README.md) 里验证过的 JS 小引擎行为搬到了 Rust。
 
 ## 文件
 
 | 文件 | 放什么 |
 |---|---|
-| `src/lib.rs` | `SimulationState`、`PluginDef`、`Ctx`、`Host`：船的状态、插件声明、宿主（define/install/remove/step/服务/依赖/effect 清理） |
+| `src/lib.rs` | `ShipState`、`PluginDef`、`Ctx`、`Ship`：船的状态、插件声明、引擎运行实例 `Ship`（define/install/remove/step/服务/依赖/effect 清理） |
 | `src/plugins.rs` | 原生插件 `engine`、`move`、`monitor`，以及 `native_plugins()` 声明清单 |
 | `src/main.rs` | 无头入口：声明原生插件清单，跑一段演示（不写规则） |
 | `tests/behavior.rs` | 黑盒行为测试（对应 JS 的 `check.mjs`） |
@@ -28,7 +28,7 @@ Rust 里一个“包 / 库”的单位叫 **crate**（字面意思“板条箱�
 
 ## 运行
 
-工具链装好后（本机是 rustc/cargo 1.100.1，GNU host），在 `ship_core/` 里：
+工具链装好后（本机是 rustc/cargo 1.100.1，GNU ship），在 `ship_core/` 里：
 
 ```sh
 cargo run
@@ -46,52 +46,52 @@ cargo test
   [engine] 装上
   [monitor] 启动，读到 engine.thrust = 5
 -- 走 2 帧 --
-simulation = SimulationState { tick: 1, x: 5, velocity: 5 }
-simulation = SimulationState { tick: 2, x: 15, velocity: 10 }
+state = ShipState { tick: 1, x: 5, velocity: 5 }
+state = ShipState { tick: 2, x: 15, velocity: 10 }
 -- 拆掉 engine --
   [monitor] 清理
   [engine] 清理
-simulation（拆的这一刻不变） = SimulationState { tick: 2, x: 15, velocity: 10 }
+state（拆的这一刻不变） = ShipState { tick: 2, x: 15, velocity: 10 }
 -- 没有 engine，靠惯性走 1 帧 --
-simulation = SimulationState { tick: 3, x: 25, velocity: 10 }
+state = ShipState { tick: 3, x: 25, velocity: 10 }
 -- 装新 engine（thrust = 10）--
   [engine] 装上
   [monitor] 启动，读到 engine.thrust = 10
-simulation = SimulationState { tick: 4, x: 45, velocity: 20 }
+state = ShipState { tick: 4, x: 45, velocity: 20 }
 ```
 
 `cargo test`：5 个行为测试全部通过。
 
-## 宿主对外提供什么
+## Ship 对外提供什么
 
 ```rust
-let mut host = Host::new();
+let mut ship = Ship::new();
 
 // 原生插件声明清单：全都走统一的 PluginDef
 for plugin in native_plugins() {
-    host.define(plugin);
+    ship.define(plugin);
 }
 
-host.install("move", 0)?;     // config 现在是 i64（v0 简化）
-host.install("engine", 5)?;
-host.step();
-println!("{:?}", host.simulation());
-host.remove("engine");
+ship.install("move", 0)?;     // config 现在是 i64（v0 简化）
+ship.install("engine", 5)?;
+ship.step();
+println!("{:?}", ship.state());
+ship.remove("engine");
 ```
 
-`Host` 的方法：
+`Ship` 的方法：
 
 | 方法 | 作用 |
 |---|---|
-| `Host::new()` | 新建宿主，`SimulationState { tick: 0, x: 0, velocity: 0 }` |
-| `host.define(PluginDef)` | 登记一个插件说明书 |
-| `host.install(name, config)` | 装上（或换装）一个插件，返回 `Result<(), String>` |
-| `host.remove(name)` | 拆掉一个插件：先停依赖者，再清自己，再注销服务 |
-| `host.step()` | 走一帧：按 define 顺序执行所有 Active 插件的 tick 规则 |
-| `host.simulation()` | 看 `&SimulationState { tick, x, velocity }` |
-| `host.get::<T>(name)` | 取服务（`Option<Arc<T>>`） |
-| `host.state_of(name)` | 调试用内部状态（Pending/Active/Failed）；行为测试不使用 |
-| `host.error_of(name)` | 调试用：apply 失败的错误文字 |
+| `Ship::new()` | 新建引擎运行实例，`ShipState { tick: 0, x: 0, velocity: 0 }` |
+| `ship.define(PluginDef)` | 登记一个插件说明书 |
+| `ship.install(name, config)` | 装上（或换装）一个插件，返回 `Result<(), String>` |
+| `ship.remove(name)` | 拆掉一个插件：先停依赖者，再清自己，再注销服务 |
+| `ship.step()` | 走一帧：按 define 顺序执行所有 Active 插件的 tick 规则 |
+| `ship.state()` | 看 `&ShipState { tick, x, velocity }` |
+| `ship.get::<T>(name)` | 取服务（`Option<Arc<T>>`） |
+| `ship.state_of(name)` | 调试用内部状态（Pending/Active/Failed）；行为测试不使用 |
+| `ship.error_of(name)` | 调试用：apply 失败的错误文字 |
 
 `PluginDef` 的声明方式：
 
@@ -100,8 +100,8 @@ let engine = PluginDef::new("engine")
     .inject(&[]) // 需要哪些服务
     .on_apply(|ctx, config| {
         ctx.provide("engine", Arc::new(EngineService { thrust: config }));
-        ctx.on_tick(move |simulation| {
-            simulation.velocity += config;
+        ctx.on_tick(move |state| {
+            state.velocity += config;
         });
         Ok(())
     });
@@ -109,14 +109,14 @@ let engine = PluginDef::new("engine")
 
 `ctx` 提供的工具：
 
-- `ctx.provide(name, Arc<T>)`：提供服务（apply 成功后才进入宿主）
+- `ctx.provide(name, Arc<T>)`：提供服务（apply 成功后才进入 Ship 的服务表）
 - `ctx.service::<T>(name)`：取注入到的服务
 - `ctx.effect(setup)`：setup 立刻执行，返回 `Cleanup`（`Box<dyn FnOnce()>`）供卸载/失败时倒序调用
-- `ctx.on_tick(rule)`：登记每帧规则，参数是 `&mut SimulationState`
+- `ctx.on_tick(rule)`：登记每帧规则，参数是 `&mut ShipState`
 
 ## 行为约定
 
-1. **船的状态归世界**：`SimulationState { tick, x, velocity }` 由宿主保存，卸载不回滚。
+1. **船的状态归 Ship**：`ShipState { tick, x, velocity }` 由 Ship 保存，卸载不回滚。
 2. **插件自己的状态归插件**：engine 的 `thrust` 放在它提供的 `EngineService` 里；卸载时服务注销。
 3. **状态**：装上后 `Pending`；`inject` 的服务齐了才 `Active`；apply 返回 `Err` 变 `Failed`；拆掉后不在 `installed` 里。
 4. **依赖持续跟踪**：提供者被拆 → 依赖者先变回 `Pending` 并清理 → 提供者再清理 effect → 最后注销服务；新提供者装回来后依赖者自动 `Active`。
@@ -129,12 +129,12 @@ let engine = PluginDef::new("engine")
 
 | JS（`contract_lab/behavior`） | Rust（`ship_core`） |
 |---|---|
-| `createHost()` | `Host::new()` |
-| `host.define(name, { inject, apply })` | `host.define(PluginDef::new(name).inject(...).on_apply(...))` |
+| `createShip()` | `Ship::new()` |
+| `ship.define(name, { inject, apply })` | `ship.define(PluginDef::new(name).inject(...).on_apply(...))` |
 | `ctx.effect(setup)` | `ctx.effect(setup)`（返回 `Cleanup`） |
 | `ctx.onTick(rule)` | `ctx.on_tick(rule)` |
-| `host.simulation` | `host.simulation()` |
-| `host.get(name)` | `host.get::<T>(name)` |
+| `ship.state` | `ship.state()` |
+| `ship.get(name)` | `ship.get::<T>(name)` |
 | `stateOf`（只调试） | `state_of`（只调试） |
 
 ## 当前简化
