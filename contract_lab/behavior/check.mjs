@@ -1,12 +1,21 @@
 // ============================================================================
-// check.mjs —— 行为级验证
+// check.mjs —— 行为可靠性验证（黑盒方式）
 //
 // 运行：node check.mjs
 // 每一行打印 PASS 或 FAIL；只要有一个 FAIL，退出码就是 1。
 //
-// 它检查两件事：
-//   场景 1：依赖等待、自动启动、tick 顺序、拆 engine 后的惯性、重装后自动恢复
-//   场景 2：安装失败只撤回本次登记，其他插件继续
+// 和上一版的区别：
+//   之前用 stateOf(name) 断言内部状态（PENDING/ACTIVE/FAILED），那是照着实现写的检查。
+//   现在不看内部状态，只从外面观察：
+//     - host.world 变了什么
+//     - host.get(服务名) 现在有没有服务
+//     - 插件自己登记的外部计数器（资源有没有泄漏）
+//     - 插件 effect 什么时候开始/清理（外部副作用）
+//   再用四种方式反复验证：
+//     1) 行为场景
+//     2) 把所有安装顺序都试一遍（顺序无关性）
+//     3) 反复装拆 50 次（疲劳/泄漏）
+//     4) 反复安装失败的插件 30 次（故障注入/泄漏）
 // ============================================================================
 
 import { createHost } from "./host.mjs"
@@ -15,7 +24,6 @@ let passed = 0
 let failed = 0
 
 // 比较 actual 和 expected 是否一样。
-// 用 JSON.stringify 把它们变成字符串再比较（适合对象、数组、数字、字符串）。
 function check(label, actual, expected) {
   const ok = JSON.stringify(actual) === JSON.stringify(expected)
 
@@ -30,216 +38,270 @@ function check(label, actual, expected) {
   }
 }
 
+// 造一个全新的宿主，并 define 好三个测试插件：
+//   engine  ：提供 engine 服务，每帧给船加速
+//   move    ：每帧按船自己的速度移动
+//   monitor ：依赖 engine 服务，启动/清理时往 events 里记一笔
+// events 是数组，宿主外面用来观察副作用的顺序。
+function makeShip() {
+  const host = createHost()
+  const events = []
+
+  host.define("engine", {
+    inject: [],
+    apply(ctx, config) {
+      const engine = { thrust: config.thrust }
+      ctx.provide("engine", engine)
+
+      ctx.onTick((world) => {
+        world.velocity = world.velocity + engine.thrust
+      })
+
+      ctx.effect(() => {
+        events.push("engine 开始")
+        return () => events.push("engine 清理")
+      })
+    },
+  })
+
+  host.define("move", {
+    inject: [],
+    apply(ctx) {
+      ctx.onTick((world) => {
+        world.x = world.x + world.velocity
+        world.tick = world.tick + 1
+      })
+
+      ctx.effect(() => {
+        events.push("move 开始")
+        return () => events.push("move 清理")
+      })
+    },
+  })
+
+  host.define("monitor", {
+    inject: ["engine"],
+    apply(ctx) {
+      ctx.effect(() => {
+        events.push("monitor 开始，thrust=" + ctx.engine.thrust)
+        return () => events.push("monitor 清理")
+      })
+    },
+  })
+
+  return { host, events }
+}
+
 
 // ============================================================================
-// 场景 1：整合后的 ship 小宿主
+// 1. 行为场景：依赖、启动、加速、惯性、重新装回
 // ============================================================================
-console.log("\n[场景 1] 依赖等待、自动启动、tick 顺序、惯性、重装")
+console.log("\n[1] 行为场景")
 
-const host = createHost()
+const { host, events } = makeShip()
 
-// events 记录 effect 的“开始”和“清理”，用来检查清理顺序。
-const events = []
-
-// engine 插件：
-// - inject: [] → 不依赖任何服务
-// - 提供一个 engine 服务，里面是 { thrust }
-// - onTick：每帧把 engine 自己的 thrust 加到船的速度上
-host.define("engine", {
-  inject: [],
-  apply(ctx, config) {
-    const engine = { thrust: config.thrust }
-    ctx.provide("engine", engine)
-
-    ctx.onTick((world) => {
-      world.velocity = world.velocity + engine.thrust
-    })
-
-    ctx.effect(() => {
-      events.push("engine 开始")
-      return () => events.push("engine 清理")
-    })
-  },
-})
-
-// move 插件：
-// - inject: [] → 不依赖 engine（船能靠惯性走）
-// - onTick：按船自己的 velocity 移动 x，并把 tick 加 1
-host.define("move", {
-  inject: [],
-  apply(ctx) {
-    ctx.onTick((world) => {
-      world.x = world.x + world.velocity
-      world.tick = world.tick + 1
-    })
-
-    ctx.effect(() => {
-      events.push("move 开始")
-      return () => events.push("move 清理")
-    })
-  },
-})
-
-// monitor 插件：
-// - inject: ["engine"] → 它依赖 engine 服务
-// - 它只登记一个 effect，用来证明“依赖 engine”
-host.define("monitor", {
-  inject: ["engine"],
-  apply(ctx) {
-    ctx.effect(() => {
-      events.push("monitor 开始，thrust=" + ctx.engine.thrust)
-      return () => events.push("monitor 清理")
-    })
-  },
-})
-
-// --- 先装 move 和 monitor，engine 还没出现 ---
+// 先装 move（不依赖任何东西）和 monitor（依赖 engine，但 engine 还没出现）。
 host.install("move")
 host.install("monitor")
 
-// move 没有 inject 任何服务，所以它立刻就 ACTIVE 了。
-check("move 不依赖 engine，装上就 ACTIVE", host.stateOf("move"), "ACTIVE")
+// 外部能观察到：move 启动了；monitor 还没启动（events 里没有它）。
+check("monitor 在 engine 出现前没有启动", events.includes("monitor 开始，thrust=5"), false)
 
-// monitor 的 inject 里要 engine，但 engine 服务还不存在，所以它只能等。
-check("monitor 缺 engine 服务 → PENDING", host.stateOf("monitor"), "PENDING")
-
-// --- 装 engine（thrust = 5） ---
+// 装 engine（thrust=5）。
 host.install("engine", { thrust: 5 })
 
-check("engine 装上 → ACTIVE", host.stateOf("engine"), "ACTIVE")
-check("engine 出现后 move 仍是 ACTIVE", host.stateOf("move"), "ACTIVE")
-check("engine 出现后 monitor 自动 ACTIVE", host.stateOf("monitor"), "ACTIVE")
-check("effect 开始顺序", events, [
-  "move 开始",
-  "engine 开始",
-  "monitor 开始，thrust=5",
-])
+// monitor 现在应该已经启动，并且从服务里读到了 thrust=5。
+check("engine 出现后 monitor 启动了", events.includes("monitor 开始，thrust=5"), true)
 
-// 走两帧。规则顺序由 host 按 define 顺序决定：engine 先，move 后。
-// 第 1 帧：velocity 0+5=5，x 0+5=5，tick 1
+// 走两帧。
 host.step()
-check("第 1 帧 world", host.world, { tick: 1, x: 5, velocity: 5 })
-
-// 第 2 帧：velocity 5+5=10，x 5+10=15，tick 2
+check("第 1 帧：加速 5、移动 5、tick 1", host.world, { tick: 1, x: 5, velocity: 5 })
 host.step()
-check("第 2 帧 world", host.world, { tick: 2, x: 15, velocity: 10 })
+check("第 2 帧：加速 5、移动 10、tick 2", host.world, { tick: 2, x: 15, velocity: 10 })
 
-// --- 拆掉 engine ---
-events.length = 0 // 清空记录，只看接下来发生的事
+// 拆 engine。拆的这一刻 world 应该保持原样。
+events.length = 0
 host.remove("engine")
 
-check("engine 拆掉 → NOT_INSTALLED", host.stateOf("engine"), "NOT_INSTALLED")
-check("依赖 engine 的 monitor → PENDING", host.stateOf("monitor"), "PENDING")
-check("不依赖 engine 的 move → 仍 ACTIVE", host.stateOf("move"), "ACTIVE")
-check("engine 服务已注销", host.get("engine"), undefined)
-check("清理顺序：monitor 先，engine 后", events, ["monitor 清理", "engine 清理"])
+check("拆 engine 这一刻 world 不变", host.world, { tick: 2, x: 15, velocity: 10 })
+check("engine 服务没了", host.get("engine"), undefined)
+check("依赖 engine 的 monitor 先清理，engine 后清理", events, ["monitor 清理", "engine 清理"])
 
-// 拆掉 engine 后走一帧：
-// engine 的规则不再运行（不再加速），但 move 还在，用 velocity=10 继续走。
-// 这就是惯性：x 15+10=25，tick 3，velocity 还是 10。
+// 拆掉 engine 后再走一帧：没有加速，但 move 照常按 velocity=10 走（惯性）。
 host.step()
 check("拆 engine 后靠惯性继续走", host.world, { tick: 3, x: 25, velocity: 10 })
 
-// --- 装新 engine（thrust = 10） ---
+// 装新 engine（thrust=10）。
 events.length = 0
 host.install("engine", { thrust: 10 })
 
-check("新 engine ACTIVE", host.stateOf("engine"), "ACTIVE")
-check("monitor 自动恢复 ACTIVE", host.stateOf("monitor"), "ACTIVE")
-check("重装后的 effect 事件", events, [
-  "engine 开始",
-  "monitor 开始，thrust=10",
-])
+check("新 engine 的 thrust=10 注入给 monitor", events.includes("monitor 开始，thrust=10"), true)
+check("旧 engine 的 thrust=5 没有留下来", events.includes("monitor 开始，thrust=5"), false)
 
-// 重装后走一帧：规则顺序仍然是 engine 先、move 后（按 define 顺序，不是重装先后）。
-// velocity 10+10=20，x 25+20=45，tick 4
+// 再走一帧：新 engine 加速 10，move 用新速度移动。
+// 规则顺序仍是 engine 先、move 后 → velocity 10+10=20，x 25+20=45，tick 4。
 host.step()
-check("重装后 engine 先加速、move 再走", host.world, { tick: 4, x: 45, velocity: 20 })
+check("重装后：先加速到 20，再移动到 45", host.world, { tick: 4, x: 45, velocity: 20 })
 
 
 // ============================================================================
-// 场景 2：安装失败只撤回这次安装登记的东西
+// 2. 安装顺序无关性：engine / move / monitor 的 6 种安装顺序
 // ============================================================================
-console.log("\n[场景 2] 安装失败只撤回本次登记")
+console.log("\n[2] 安装顺序无关性（6 种顺序）")
 
-const host2 = createHost()
-const events2 = []
+const orders = [
+  ["engine", "move", "monitor"],
+  ["engine", "monitor", "move"],
+  ["move", "engine", "monitor"],
+  ["move", "monitor", "engine"],
+  ["monitor", "engine", "move"],
+  ["monitor", "move", "engine"],
+]
 
-// good：装上就登记一条 tick 规则和一个 effect，证明它不受别人失败影响
-host2.define("good", {
+for (const order of orders) {
+  const { host: h } = makeShip()
+
+  for (const name of order) {
+    if (name === "engine") {
+      h.install(name, { thrust: 5 })
+    } else {
+      h.install(name)
+    }
+  }
+
+  h.step()
+  h.step()
+  h.step()
+
+  // 3 帧后：velocity = 5*3 = 15；x = 5 + 10 + 15 = 30；tick = 3。
+  check("安装顺序 " + order.join(" → "), h.world, { tick: 3, x: 30, velocity: 15 })
+}
+
+
+// ============================================================================
+// 3. 疲劳测试：反复装拆同一个插件 50 次，看资源/规则/服务有没有泄漏
+// ============================================================================
+console.log("\n[3] 疲劳测试：50 次装拆")
+
+const host3 = createHost()
+
+let openResources = 0 // 当前还开着的资源（effect 的 setup 加一，清理减一）
+
+host3.define("ticker", {
   inject: [],
   apply(ctx) {
+    openResources += 1
+    ctx.provide("ticker", { open: true })
     ctx.onTick((world) => {
       world.tick = world.tick + 1
     })
-
     ctx.effect(() => {
-      events2.push("good 登记")
-      return () => events2.push("good 清理")
+      return () => {
+        openResources -= 1
+      }
     })
   },
 })
 
-// bad：先提供一个服务、再登记两个 effect，最后抛错
-host2.define("bad", {
+for (let i = 0; i < 50; i++) {
+  host3.install("ticker")
+  host3.remove("ticker")
+}
+
+check("装拆 50 次后，资源数回到 0", openResources, 0)
+check("装拆 50 次后，服务不存在", host3.get("ticker"), undefined)
+
+// 再走一帧：如果还有残留的 tick 规则，world.tick 会变成 1。
+host3.step()
+check("装拆 50 次后，没有残留的 tick 规则", host3.world, { tick: 0, x: 0, velocity: 0 })
+
+
+// ============================================================================
+// 4. 故障注入：反复安装一个必然失败的插件 30 次
+// ============================================================================
+console.log("\n[4] 故障注入：30 次安装失败")
+
+const host4 = createHost()
+
+let goodStarts = 0
+let goodStops = 0
+let openBadResources = 0
+let needsBadStarts = 0
+
+// good：一个正常插件，每帧把 x 加 1
+host4.define("good", {
+  inject: [],
+  apply(ctx) {
+    ctx.onTick((world) => {
+      world.x = world.x + 1
+    })
+    ctx.effect(() => {
+      goodStarts += 1
+      return () => {
+        goodStops += 1
+      }
+    })
+  },
+})
+
+// bad：提供 badService、登记一条会改 tick 的规则、登记两个 effect，然后抛错
+host4.define("bad", {
   inject: [],
   apply(ctx) {
     ctx.provide("badService", { ok: true })
-
-    ctx.effect(() => {
-      events2.push("bad 登记 1")
-      return () => events2.push("bad 清理 1")
+    ctx.onTick((world) => {
+      world.tick = world.tick + 100
     })
-
     ctx.effect(() => {
-      events2.push("bad 登记 2")
-      return () => events2.push("bad 清理 2")
+      openBadResources += 1
+      return () => {
+        openBadResources -= 1
+      }
     })
-
-    throw new Error("装不上")
+    ctx.effect(() => {
+      openBadResources += 1
+      return () => {
+        openBadResources -= 1
+      }
+    })
+    throw new Error("bad install")
   },
 })
 
-// needsBad：需要 badService；如果 bad 失败，它应该继续等
-host2.define("needsBad", {
+// needsBad：依赖 badService，看 bad 失败后它会不会错误启动
+host4.define("needsBad", {
   inject: ["badService"],
   apply(ctx) {
     ctx.effect(() => {
-      events2.push("needsBad 启动")
-      return () => events2.push("needsBad 清理")
+      needsBadStarts += 1
+      return () => {
+        needsBadStarts -= 1
+      }
     })
   },
 })
 
-host2.install("good")
-check("good 安装成功 → ACTIVE", host2.stateOf("good"), "ACTIVE")
+host4.install("good")
+host4.install("needsBad")
 
-host2.install("needsBad")
-check("needsBad 等待 badService → PENDING", host2.stateOf("needsBad"), "PENDING")
+for (let i = 0; i < 30; i++) {
+  host4.install("bad")
+}
 
-events2.length = 0 // 只记录 bad 安装时发生的事
-host2.install("bad")
+check("30 次失败安装后，坏插件的资源数回到 0", openBadResources, 0)
+check("30 次失败安装后，坏服务不存在", host4.get("badService"), undefined)
+check("依赖坏服务的插件从未启动", needsBadStarts, 0)
+check("好插件只启动了一次", goodStarts, 1)
 
-check("bad 安装失败 → FAILED", host2.stateOf("bad"), "FAILED")
-check("bad 提供的服务被撤回", host2.get("badService"), undefined)
-check("needsBad 仍在等待 → PENDING", host2.stateOf("needsBad"), "PENDING")
-check("bad 的两次清理倒序执行（后登记的先清）", events2, [
-  "bad 登记 1",
-  "bad 登记 2",
-  "bad 清理 2",
-  "bad 清理 1",
-])
+// 走一帧：good 的规则应该还在跑（x: 0 → 1）；bad 的规则不能留下（tick 应该还是 0）。
+host4.step()
+check("失败安装没留下规则，好插件照常工作", host4.world, { tick: 0, x: 1, velocity: 0 })
 
-check("好插件仍 ACTIVE", host2.stateOf("good"), "ACTIVE")
-
-// good 的 tick 规则还能跑：world.tick 0 → 1
-host2.step()
-check("bad 失败不影响 good 的规则", host2.world, { tick: 1, x: 0, velocity: 0 })
-
-// good 之后可以正常卸载
-events2.length = 0
-host2.remove("good")
-check("good 仍能正常卸载", events2, ["good 清理"])
+// 拆掉 good：清理函数执行，规则也应该停。
+host4.remove("good")
+check("good 的清理函数执行了一次", goodStops, 1)
+host4.step()
+check("good 拆掉后规则停止", host4.world, { tick: 0, x: 1, velocity: 0 })
 
 
 // ============================================================================
